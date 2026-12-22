@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { createExpense } from "@/lib/actions/expenses";
+import { formatAmountInput, parseAmountInput } from "@/lib/amountInput";
 import { money } from "@/lib/format";
 
 export function CargarGastoForm({
@@ -34,7 +35,7 @@ export function CargarGastoForm({
     u.username.toLowerCase().includes(participantSearch.trim().toLowerCase()),
   );
 
-  const amountNumber = parseFloat(amount.replace(/[^\d.]/g, "")) || 0;
+  const amountNumber = parseAmountInput(amount);
   const splitHint = useMemo(() => {
     if (selected.length === 0) return "Elegí al menos una persona";
     return amountNumber
@@ -94,7 +95,7 @@ export function CargarGastoForm({
         <span className="text-[13.5px] font-semibold">Monto</span>
         <input
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           inputMode="decimal"
           placeholder="$0"
           className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"

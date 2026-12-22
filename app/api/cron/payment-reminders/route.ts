@@ -3,9 +3,9 @@ import { and, eq, gte } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { notifications } from "@/lib/db/schema";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
-import { ledgerBetween, shareOf } from "@/lib/balances";
+import { ledgerBetween } from "@/lib/balances";
 import { nowInArgentina } from "@/lib/dates";
-import { money } from "@/lib/format";
+import { isZeroMoney, money } from "@/lib/format";
 import { notifyUsers } from "@/lib/notify";
 
 function daysSince(dateStr: string, todayUTC: number): number {
@@ -45,7 +45,12 @@ export async function GET(request: NextRequest) {
     .select({ userId: notifications.userId, targetId: notifications.targetId })
     .from(notifications)
     .where(and(eq(notifications.type, "payment_reminder"), gte(notifications.createdAt, startOfDay)));
-  const alreadyRemindedKeys = new Set(todaysReminders.map((r) => `${r.userId}:${r.targetId}`));
+  // Un aviso por día y por acreedor: el monto es el total entre los dos, así
+  // que repetirlo por cada gasto parecería que se debe varias veces.
+  const payerByExpense = new Map(allExpenses.map((e) => [e.id, e.payerId]));
+  const alreadyReminded = new Set(
+    todaysReminders.map((r) => `${r.userId}:${payerByExpense.get(r.targetId ?? "")}`),
+  );
 
   let notified = 0;
 
@@ -55,22 +60,23 @@ export async function GET(request: NextRequest) {
 
     const payer = usersById.get(expense.payerId);
     if (!payer) continue;
-    const share = shareOf(expense);
 
     for (const participantId of expense.participantIds) {
       if (participantId === expense.payerId) continue;
-      if (alreadyRemindedKeys.has(`${participantId}:${expense.id}`)) continue;
+      const pairKey = `${participantId}:${expense.payerId}`;
+      if (alreadyReminded.has(pairKey)) continue;
 
       const { amount } = ledgerBetween(expense.payerId, participantId, allExpenses, allPayments);
-      if (amount <= 0) continue; // ya está al día (o le deben a él/ella)
+      if (amount <= 0 || isZeroMoney(amount)) continue; // ya está al día (o le deben a él/ella)
 
       await notifyUsers([participantId], {
         type: "payment_reminder",
-        title: `Debés tu parte de "${expense.description}"`,
-        body: `${money(share)} a ${payer.username} · hace ${days} días`,
+        title: `Le debés ${money(amount)} a ${payer.username}`,
+        body: `Contando todo lo que tienen. "${expense.description}" es de hace ${days} días`,
         targetType: "expense",
         targetId: expense.id,
       });
+      alreadyReminded.add(pairKey);
       notified++;
     }
   }

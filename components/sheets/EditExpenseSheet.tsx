@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { updateExpenseDetails } from "@/lib/actions/expenses";
+import { formatAmountInput, parseAmountInput } from "@/lib/amountInput";
 
 export function EditExpenseSheet({
   expenseId,
@@ -20,12 +21,12 @@ export function EditExpenseSheet({
   const { showToast } = useToast();
   const [pending, startTransition] = useTransition();
   const [description, setDescription] = useState(currentDescription);
-  const [amount, setAmount] = useState(String(Math.round(currentAmount)));
+  const [amount, setAmount] = useState(formatAmountInput(String(Math.round(currentAmount))));
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit() {
     setError(null);
-    const parsed = parseFloat(amount.replace(/[^\d.]/g, "")) || 0;
+    const parsed = parseAmountInput(amount);
     if (!description.trim()) return setError("Falta la descripción");
     if (parsed <= 0) return setError("El monto tiene que ser mayor a cero");
 
@@ -64,7 +65,7 @@ export function EditExpenseSheet({
         <span className="text-[13.5px] font-semibold">Monto</span>
         <input
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           inputMode="decimal"
           placeholder="$0"
           className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"

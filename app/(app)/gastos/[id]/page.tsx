@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
-import { ledgerBetween, myEffect, shareOf } from "@/lib/balances";
+import { ledgerBetween, myEffect, shareOf, suggestedCollect } from "@/lib/balances";
 import { isZeroMoney, money, relativeDateLabel, timeAgo } from "@/lib/format";
 import { Avatar } from "@/components/ui/Avatar";
 import { Card, WineCard } from "@/components/ui/Card";
@@ -163,8 +163,18 @@ export default async function GastoDetailPage({
                 >
                   {money(isPayer ? expense.amount : share)}
                 </span>
-                {owesMe && <CollectShareButton participantId={participantId} amount={share} />}
+                {owesMe && (
+                  <CollectShareButton
+                    participantId={participantId}
+                    amount={suggestedCollect(share, ledgerAmount)}
+                  />
+                )}
               </div>
+              {owesMe && ledgerAmount < share && (
+                <div className="pl-[48px] text-[11px] text-muted">
+                  Contando todo lo que tienen entre ustedes, te debe {money(ledgerAmount)}.
+                </div>
+              )}
               {coveredByCrossDebt && (
                 <div className="pl-[48px] text-[11px] text-muted">
                   Ya cubierto: en total le debés vos a {user?.username ?? "esa persona"}.

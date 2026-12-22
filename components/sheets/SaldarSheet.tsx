@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { createPayment } from "@/lib/actions/payments";
+import { formatAmountInput, parseAmountInput } from "@/lib/amountInput";
 
 export function SaldarSheet({
   counterpartyId,
@@ -18,12 +19,12 @@ export function SaldarSheet({
   const router = useRouter();
   const { closeSheet } = useSheet();
   const { showToast } = useToast();
-  const [amount, setAmount] = useState(String(Math.round(suggestedAmount)));
+  const [amount, setAmount] = useState(formatAmountInput(String(Math.round(suggestedAmount))));
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   function handleSubmit() {
-    const parsed = parseFloat(amount.replace(/[^\d.]/g, "")) || 0;
+    const parsed = parseAmountInput(amount);
     if (parsed <= 0) {
       setError("El monto tiene que ser mayor a cero");
       return;
@@ -55,7 +56,7 @@ export function SaldarSheet({
         <span className="text-[13.5px] font-semibold">Monto a saldar</span>
         <input
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           inputMode="decimal"
           placeholder="$12.150"
           className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"

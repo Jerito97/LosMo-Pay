@@ -27,6 +27,25 @@ export function shareOf(expense: ExpenseForBalance): number {
   return Math.ceil(expense.amount / expense.participantIds.length);
 }
 
+/** Lo que se le propone cobrar a alguien por un gasto: su parte, o lo que falte si en total debe menos. */
+export function suggestedCollect(share: number, owedInTotal: number): number {
+  return Math.max(0, Math.min(share, owedInTotal));
+}
+
+/**
+ * Antes cada parte se redondeaba al peso más cercano y ahora siempre para
+ * arriba, así que quien ya había pagado $3.333 quedaba debiendo $1. Si entre
+ * dos personas hubo pagos, una diferencia de hasta $1 por cada gasto que no
+ * divide justo es redondeo, no deuda.
+ */
+function forgiveRounding(amount: number, unevenExpenses: number, hasPayments: boolean): number {
+  return hasPayments && Math.abs(amount) <= unevenExpenses ? 0 : amount;
+}
+
+function splitsUnevenly(expense: ExpenseForBalance): boolean {
+  return expense.amount % expense.participantIds.length !== 0;
+}
+
 export function myShareOf(expense: ExpenseForBalance, meId: string): number {
   return expense.participantIds.includes(meId) ? shareOf(expense) : 0;
 }
@@ -60,16 +79,21 @@ export function computeBalances(
   payments: PaymentForBalance[],
 ): Record<string, number> {
   const balance: Record<string, number> = {};
+  const uneven: Record<string, number> = {};
+  const paidWith = new Set<string>();
 
   for (const expense of expenses) {
     const share = shareOf(expense);
+    const unevenStep = splitsUnevenly(expense) ? 1 : 0;
     if (expense.payerId === meId) {
       for (const participantId of expense.participantIds) {
         if (participantId === meId) continue;
         balance[participantId] = (balance[participantId] ?? 0) + share;
+        uneven[participantId] = (uneven[participantId] ?? 0) + unevenStep;
       }
     } else if (expense.participantIds.includes(meId)) {
       balance[expense.payerId] = (balance[expense.payerId] ?? 0) - share;
+      uneven[expense.payerId] = (uneven[expense.payerId] ?? 0) + unevenStep;
     }
   }
 
@@ -77,10 +101,16 @@ export function computeBalances(
     if (payment.fromUserId === meId && payment.toUserId !== meId) {
       // Le pagué a alguien: mi deuda hacia esa persona baja (o mi crédito sube).
       balance[payment.toUserId] = (balance[payment.toUserId] ?? 0) + payment.amount;
+      paidWith.add(payment.toUserId);
     } else if (payment.toUserId === meId && payment.fromUserId !== meId) {
       // Me pagó alguien: lo que me debía baja.
       balance[payment.fromUserId] = (balance[payment.fromUserId] ?? 0) - payment.amount;
+      paidWith.add(payment.fromUserId);
     }
+  }
+
+  for (const otherId of paidWith) {
+    balance[otherId] = forgiveRounding(balance[otherId], uneven[otherId] ?? 0, true);
   }
 
   return balance;
@@ -124,10 +154,13 @@ export function ledgerBetween(
   if (meId === otherId) return { amount: 0, rows: [] };
 
   const rows: LedgerRow[] = [];
+  let uneven = 0;
 
   for (const expense of expenses) {
     const share = shareOf(expense);
+    const unevenStep = splitsUnevenly(expense) ? 1 : 0;
     if (expense.payerId === meId && expense.participantIds.includes(otherId)) {
+      uneven += unevenStep;
       rows.push({
         kind: "expense",
         id: expense.id,
@@ -137,6 +170,7 @@ export function ledgerBetween(
         date: expense.expenseDate,
       });
     } else if (expense.payerId === otherId && expense.participantIds.includes(meId)) {
+      uneven += unevenStep;
       rows.push({
         kind: "expense",
         id: expense.id,
@@ -173,8 +207,9 @@ export function ledgerBetween(
   }
 
   rows.sort((a, b) => (a.date < b.date ? 1 : -1));
-  const amount = rows.reduce((sum, row) => sum + row.amount, 0);
-  return { amount, rows };
+  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  const hasPayments = rows.some((row) => row.kind === "payment");
+  return { amount: forgiveRounding(total, uneven, hasPayments), rows };
 }
 
 /**

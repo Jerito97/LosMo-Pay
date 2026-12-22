@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "test": "tsx --test lib/*.test.ts",
+    "prebuild": "npm test",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
