@@ -5,13 +5,28 @@ import { useSheet } from "@/components/providers/OverlayProvider";
 import { SaldarSheet } from "@/components/sheets/SaldarSheet";
 import { money } from "@/lib/format";
 
-export function PayMyShareButton({ payerId, amount }: { payerId: string; amount: number }) {
+export function PayMyShareButton({
+  payerId,
+  payerName,
+  amount,
+}: {
+  payerId: string;
+  payerName: string;
+  amount: number;
+}) {
   const { openSheet } = useSheet();
 
   return (
     <Button
       onClick={() =>
-        openSheet(<SaldarSheet counterpartyId={payerId} direction="pay" suggestedAmount={amount} />)
+        openSheet(
+          <SaldarSheet
+            counterpartyId={payerId}
+            counterpartyName={payerName}
+            direction="pay"
+            suggestedAmount={amount}
+          />,
+        )
       }
     >
       Marcar como pagado ({money(amount)})

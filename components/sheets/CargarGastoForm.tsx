@@ -81,23 +81,27 @@ export function CargarGastoForm({
         </div>
       </div>
 
+      <label className="flex flex-col gap-1 rounded-2xl border border-line bg-card px-4 pt-3 pb-3.5">
+        <span className="text-[13.5px] font-semibold">Monto</span>
+        <span className="flex items-baseline gap-1 font-[family-name:var(--font-display)] text-[40px] leading-none">
+          <span className={amount ? "" : "text-knob"}>$</span>
+          <input
+            value={amount}
+            onChange={(e) => setAmount(formatAmountInput(e.target.value))}
+            inputMode="decimal"
+            placeholder="0"
+            style={{ fontFamily: "inherit" }}
+            className="w-full min-w-0 bg-transparent outline-none placeholder:text-knob"
+          />
+        </span>
+      </label>
+
       <label className="flex flex-col gap-2">
         <span className="text-[13.5px] font-semibold">Descripción</span>
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Súper del finde"
-          className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"
-        />
-      </label>
-
-      <label className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-semibold">Monto</span>
-        <input
-          value={amount}
-          onChange={(e) => setAmount(formatAmountInput(e.target.value))}
-          inputMode="decimal"
-          placeholder="$0"
           className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"
         />
       </label>
@@ -157,7 +161,7 @@ export function CargarGastoForm({
             Ninguno
           </button>
         </div>
-        <div className="mt-2.5 flex max-h-[196px] flex-col gap-2 overflow-y-auto">
+        <div className="mt-2.5 flex flex-col gap-2">
           {filteredUsers.map((u) => {
             const on = selected.includes(u.id);
             return (
@@ -190,17 +194,28 @@ export function CargarGastoForm({
             <div className="px-0.5 py-4.5 text-[13px] text-muted">Nadie con ese nombre.</div>
           )}
         </div>
-        <div className="mt-3 text-[12.5px] text-muted">{splitHint}</div>
       </div>
 
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
-
-      <Button onClick={handleSubmit} disabled={pending}>
-        {pending ? "Guardando…" : "Guardar gasto"}
-      </Button>
-      <Button variant="secondary" onClick={closeSheet} disabled={pending}>
-        Cancelar
-      </Button>
+      <div
+        className="sticky -mx-[22px] border-t border-line bg-paper px-[22px] pt-3"
+        style={{
+          bottom: "calc(-30px - env(safe-area-inset-bottom))",
+          marginBottom: "calc(-30px - env(safe-area-inset-bottom))",
+          paddingBottom: "calc(20px + env(safe-area-inset-bottom))",
+        }}
+      >
+        <div className={`mb-2.5 text-[13px] font-medium ${error ? "text-rose" : "text-muted"}`}>
+          {error ?? splitHint}
+        </div>
+        <div className="grid grid-cols-[auto_1fr] gap-2.5">
+          <Button variant="secondary" onClick={closeSheet} disabled={pending}>
+            Cancelar
+          </Button>
+          <Button onClick={handleSubmit} disabled={pending}>
+            {pending ? "Guardando…" : "Guardar gasto"}
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

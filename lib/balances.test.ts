@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   computeBalances,
-  isExpensePending,
   ledgerBetween,
   netTotal,
+  pendingAmount,
   suggestedCollect,
   type ExpenseForLedger,
   type PaymentForLedger,
@@ -51,8 +51,8 @@ test("quien pagó con el redondeo viejo no queda debiendo $1", () => {
   const link = expense(10000, "jimbo", ["jimbo", "tomas", "monti"]);
   const payments = [payment("tomas", "jimbo", 3333), payment("monti", "jimbo", 3334)];
   assert.equal(ledgerBetween("jimbo", "tomas", [link], payments).amount, 0);
-  assert.equal(isExpensePending("jimbo", link, [link], payments), false);
-  assert.equal(isExpensePending("tomas", link, [link], payments), false);
+  assert.equal(pendingAmount("jimbo", link, [link], payments), 0);
+  assert.equal(pendingAmount("tomas", link, [link], payments), 0);
 });
 
 test("solo se perdona el redondeo, no una deuda real", () => {
@@ -68,6 +68,22 @@ test("cobrar nunca propone más de lo que falta", () => {
   assert.equal(suggestedCollect(3334, 2334), 2334);
   assert.equal(suggestedCollect(3334, 50000), 3334);
   assert.equal(suggestedCollect(3334, -100), 0);
+});
+
+test("un gasto queda pendiente solo por lo que falta", () => {
+  const link = expense(10000, "jimbo", ["jimbo", "tomas", "monti"]);
+  const pago = expense(30000, "monti", ["jimbo", "monti"]);
+  const all = [link, pago];
+  const pending = (me: string, e: ExpenseForLedger, payments: PaymentForLedger[] = []) =>
+    pendingAmount(me, e, all, payments);
+
+  assert.equal(pending("jimbo", link), 3334, "a monti no hay que cobrarle: en total se le debe");
+  assert.equal(pending("monti", link), 0);
+  assert.equal(pending("jimbo", pago), -11666);
+  assert.equal(pending("monti", pago), 11666);
+  assert.equal(pending("tomas", pago), 0);
+  assert.equal(pending("jimbo", link, [payment("tomas", "jimbo", 1000)]), 2334);
+  assert.equal(pending("jimbo", pago, [payment("jimbo", "monti", 11666)]), 0);
 });
 
 test("en cualquier grupo la plata cierra y las dos puntas ven lo mismo", () => {

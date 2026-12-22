@@ -9,13 +9,16 @@ import { formatAmountInput, parseAmountInput } from "@/lib/amountInput";
 
 export function SaldarSheet({
   counterpartyId,
+  counterpartyName,
   direction,
   suggestedAmount,
 }: {
   counterpartyId: string;
+  counterpartyName: string;
   direction: "pay" | "collect";
   suggestedAmount: number;
 }) {
+  const collecting = direction === "collect";
   const router = useRouter();
   const { closeSheet } = useSheet();
   const { showToast } = useToast();
@@ -34,7 +37,7 @@ export function SaldarSheet({
       try {
         await createPayment({ counterpartyId, amount: parsed, direction });
         closeSheet();
-        showToast("Pago registrado");
+        showToast(collecting ? "Cobro registrado" : "Pago registrado");
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : "No se pudo registrar el pago");
@@ -46,14 +49,14 @@ export function SaldarSheet({
     <div className="flex flex-col gap-4">
       <div>
         <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
-          Saldar deuda
+          {collecting ? `${counterpartyName} te pagó` : `Le pagaste a ${counterpartyName}`}
         </div>
         <div className="mt-1.5 text-[12px] text-muted">
-          Queda registrado y se descuenta del balance
+          Queda registrado y se descuenta del saldo entre ustedes. Si fue otro monto, corregilo.
         </div>
       </div>
       <label className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-semibold">Monto a saldar</span>
+        <span className="text-[13.5px] font-semibold">{collecting ? "Cuánto te pagó" : "Cuánto le pagaste"}</span>
         <input
           value={amount}
           onChange={(e) => setAmount(formatAmountInput(e.target.value))}
@@ -64,7 +67,7 @@ export function SaldarSheet({
       </label>
       {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
       <Button onClick={handleSubmit} disabled={pending}>
-        {pending ? "Guardando…" : "Marcar como pagado"}
+        {pending ? "Guardando…" : collecting ? "Marcar como cobrado" : "Marcar como pagado"}
       </Button>
       <Button variant="secondary" onClick={closeSheet} disabled={pending}>
         Cancelar

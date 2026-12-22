@@ -1,6 +1,6 @@
 import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
-import { computeBalances, isExpensePending, myEffect, netTotal } from "@/lib/balances";
+import { computeBalances, myEffect, netTotal, pendingAmount } from "@/lib/balances";
 import { isZeroMoney, relativeDateLabel } from "@/lib/format";
 import { sortByRecentExpenseActivity } from "@/lib/recency";
 import { GastosBalanceCard } from "@/components/gastos/GastosBalanceCard";
@@ -41,8 +41,8 @@ export default async function GastosPage() {
         (expense.payerId === me.id ? "pagaste vos" : `pagó ${payer?.username ?? "?"}`) +
         ` · entre ${expense.participantIds.length}`,
       dateLabel: relativeDateLabel(expense.expenseDate),
-      effect: myEffect(expense, me.id),
-      isPending: isExpensePending(me.id, expense, expenses, payments),
+      involved: myEffect(expense, me.id) !== 0,
+      pending: pendingAmount(me.id, expense, expenses, payments),
     };
   });
 

@@ -213,30 +213,29 @@ export function ledgerBetween(
 }
 
 /**
- * Para un gasto puntual, ¿sigue habiendo algo pendiente de resolver para
- * `meId`? El reparto (myEffect) nunca cambia una vez creado el gasto, así
- * que no alcanza para saber si ya se cobró/pagó -eso solo lo refleja el
- * saldo agregado entre las personas involucradas (ver ledgerBetween). Si
- * pagaste vos, el gasto deja de estar pendiente apenas nadie te deba más en
- * el total; si participaste, deja de estarlo apenas no le debas más en el
- * total a quien pagó.
+ * Lo que a `meId` le falta resolver de un gasto puntual: positivo si le falta
+ * cobrar, negativo si le falta pagar, 0 si está saldado o no participa. El
+ * reparto nunca cambia al pagar, así que lo que sigue abierto sale del saldo
+ * total entre las dos personas, con la parte de este gasto como tope.
  */
-export function isExpensePending(
+export function pendingAmount(
   meId: string,
   expense: ExpenseForLedger,
   expenses: ExpenseForLedger[],
   payments: PaymentForLedger[],
-): boolean {
+): number {
+  const share = shareOf(expense);
+  const owedBetween = (creditorId: string, debtorId: string) => {
+    const { amount } = ledgerBetween(creditorId, debtorId, expenses, payments);
+    return isZeroMoney(amount) ? 0 : suggestedCollect(share, amount);
+  };
+
   if (expense.payerId === meId) {
-    return expense.participantIds.some((participantId) => {
-      if (participantId === meId) return false;
-      const { amount } = ledgerBetween(meId, participantId, expenses, payments);
-      return amount > 0 && !isZeroMoney(amount);
-    });
+    return expense.participantIds
+      .filter((id) => id !== meId)
+      .reduce((sum, id) => sum + owedBetween(meId, id), 0);
   }
-  if (expense.participantIds.includes(meId)) {
-    const { amount } = ledgerBetween(meId, expense.payerId, expenses, payments);
-    return amount < 0 && !isZeroMoney(amount);
-  }
-  return false;
+  if (!expense.participantIds.includes(meId)) return 0;
+  const owed = owedBetween(expense.payerId, meId);
+  return owed === 0 ? 0 : -owed;
 }

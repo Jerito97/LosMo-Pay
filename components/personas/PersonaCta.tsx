@@ -7,9 +7,11 @@ import { money } from "@/lib/format";
 
 export function PersonaCta({
   counterpartyId,
+  counterpartyName,
   amount,
 }: {
   counterpartyId: string;
+  counterpartyName: string;
   amount: number; // positivo: te debe, negativo: le debés
 }) {
   const { openSheet } = useSheet();
@@ -36,6 +38,7 @@ export function PersonaCta({
           openSheet(
             <SaldarSheet
               counterpartyId={counterpartyId}
+              counterpartyName={counterpartyName}
               direction={direction}
               suggestedAmount={Math.abs(amount)}
             />,

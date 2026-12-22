@@ -94,7 +94,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
               onClick={(event) => event.stopPropagation()}
             >
               <div
-                className="sticky top-0 -mx-[22px] cursor-grab touch-none bg-paper px-[22px] pb-4 active:cursor-grabbing"
+                className="sticky -top-3 z-10 -mx-[22px] -mt-3 cursor-grab touch-none bg-paper px-[22px] pt-3 pb-4 active:cursor-grabbing"
                 onPointerDown={handleDragStart}
                 onPointerMove={handleDragMove}
                 onPointerUp={handleDragEnd}

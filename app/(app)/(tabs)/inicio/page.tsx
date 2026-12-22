@@ -3,9 +3,19 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { computeBalances, netTotal } from "@/lib/balances";
 import { daysUntilNextBirthday, ageTurning } from "@/lib/dates";
-import { balanceFontSizeClass, formatBirthdayShort, initials, signedMoney, todayLabel } from "@/lib/format";
+import {
+  balanceFontSizeClass,
+  formatBirthdayShort,
+  initials,
+  isZeroMoney,
+  signedMoney,
+  todayLabel,
+} from "@/lib/format";
+import { sortByRecentExpenseActivity } from "@/lib/recency";
 import { InicioHeaderActions } from "@/components/inicio/InicioHeaderActions";
 import { InicioFeed } from "@/components/inicio/InicioFeed";
+import { PendingDebts } from "@/components/inicio/PendingDebts";
+import { GastosFabTrigger } from "@/components/gastos/GastosFabTrigger";
 import { WineCard } from "@/components/ui/Card";
 
 export default async function InicioPage() {
@@ -19,6 +29,10 @@ export default async function InicioPage() {
   const balance = computeBalances(me.id, expenses, payments);
   const net = netTotal(balance);
   const netLabel = net === 0 ? "Al día" : signedMoney(net);
+
+  const debts = users
+    .map((u) => ({ id: u.id, name: u.username, alias: u.alias, amount: balance[u.id] ?? 0 }))
+    .filter((d) => !isZeroMoney(d.amount));
 
   const withDays = users.map((u) => ({
     ...u,
@@ -39,7 +53,7 @@ export default async function InicioPage() {
     }));
 
   return (
-    <div className="px-[18px] pt-14 pb-[100px]">
+    <div className="px-[18px] pt-14 pb-[172px]">
       <div className="flex items-start justify-between gap-3 px-1">
         <div className="min-w-0">
           <div className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
@@ -98,7 +112,17 @@ export default async function InicioPage() {
         </Link>
       )}
 
+      <PendingDebts debts={debts} />
+
       <InicioFeed people={feed} />
+
+      <GastosFabTrigger
+        meId={me.id}
+        users={sortByRecentExpenseActivity(users, expenses).map((u) => ({
+          id: u.id,
+          username: u.username,
+        }))}
+      />
     </div>
   );
 }

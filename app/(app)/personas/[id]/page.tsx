@@ -105,7 +105,9 @@ export default async function PersonaDetailPage({
         )}
       </div>
 
-      {person.id !== me.id && <PersonaCta counterpartyId={person.id} amount={amount} />}
+      {person.id !== me.id && (
+        <PersonaCta counterpartyId={person.id} counterpartyName={person.username} amount={amount} />
+      )}
 
       {me.isAdmin && person.id !== me.id && (
         <div className="mt-4 flex flex-col gap-2.5">

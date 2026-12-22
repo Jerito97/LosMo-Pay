@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { useToast } from "@/components/providers/OverlayProvider";
+import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { joinExpense, leaveExpense } from "@/lib/actions/expenses";
 
 export function JoinLeaveExpenseButton({
@@ -14,6 +14,7 @@ export function JoinLeaveExpenseButton({
   isParticipant: boolean;
 }) {
   const router = useRouter();
+  const { closeSheet } = useSheet();
   const { showToast } = useToast();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export function JoinLeaveExpenseButton({
           await joinExpense(expenseId);
           showToast("Te sumaste al gasto");
         }
+        closeSheet();
         router.refresh();
       } catch (e) {
         setError(e instanceof Error ? e.message : "No se pudo actualizar el gasto");
@@ -38,7 +40,7 @@ export function JoinLeaveExpenseButton({
 
   return (
     <div>
-      <Button variant="secondary" onClick={handleClick} disabled={pending}>
+      <Button variant={isParticipant ? "secondary" : "primary"} onClick={handleClick} disabled={pending}>
         {pending
           ? "Guardando…"
           : isParticipant

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Avatar } from "@/components/ui/Avatar";
 import { Segmented } from "@/components/ui/Segmented";
-import { money, signedMoney } from "@/lib/format";
+import { money } from "@/lib/format";
 
 type Filter = "todos" | "pendientes";
 
@@ -16,8 +16,19 @@ export interface ExpenseRow {
   payerName: string;
   sub: string;
   dateLabel: string;
-  effect: number; // 0 si no participo
-  isPending: boolean; // si considerando el saldo agregado, todavía queda algo por cobrar/pagar
+  involved: boolean; // hay algo que cobrar o pagar entre vos y otra persona
+  pending: number; // positivo: te falta cobrar, negativo: te falta pagar, 0: saldado
+}
+
+function ExpenseStatus({ row }: { row: ExpenseRow }) {
+  if (!row.involved) return <span className="text-[11px] font-semibold text-faint">no te afecta</span>;
+  const base = "rounded-full px-2 py-1 text-[11px] font-semibold whitespace-nowrap";
+  if (row.pending === 0) return <span className={`${base} border border-line2 text-muted`}>Saldado</span>;
+  return row.pending < 0 ? (
+    <span className={`${base} bg-rose text-onrose`}>Debés {money(row.pending)}</span>
+  ) : (
+    <span className={`${base} bg-success text-onsuccess`}>Te deben {money(row.pending)}</span>
+  );
 }
 
 export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
@@ -26,7 +37,7 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
 
   const q = search.trim().toLowerCase();
   const matches = rows
-    .filter((r) => filter === "todos" || r.isPending)
+    .filter((r) => filter === "todos" || r.pending !== 0)
     .filter((r) => !q || r.description.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
 
   const dateOrder: string[] = [];
@@ -81,7 +92,11 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
               <Link
                 key={r.id}
                 href={`/gastos/${r.id}`}
-                className="flex items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
+                className={`flex items-center gap-3 rounded-2xl border border-line p-3.5 ${
+                  r.pending === 0
+                    ? "text-muted"
+                    : "bg-card shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
+                }`}
               >
                 <Avatar name={r.payerName} userId={r.payerId} size={38} />
                 <span className="min-w-0 flex-1">
@@ -90,14 +105,9 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
                   </span>
                   <span className="mt-0.5 block text-[12px] text-muted">{r.sub}</span>
                 </span>
-                <span className="flex-none text-right">
-                  <span className="block text-[16.5px] font-semibold">{money(r.amount)}</span>
-                  <span
-                    className="mt-0.5 block text-[11.5px] font-semibold"
-                    style={{ color: r.effect === 0 ? "var(--faint)" : r.effect < 0 ? "var(--rose)" : "var(--brand-ink)" }}
-                  >
-                    {r.effect === 0 ? "no participás" : signedMoney(r.effect)}
-                  </span>
+                <span className="flex flex-none flex-col items-end gap-1.5">
+                  <span className="text-[16.5px] font-semibold">{money(r.amount)}</span>
+                  <ExpenseStatus row={r} />
                 </span>
                 <span className="flex-none text-[15px] text-faint">›</span>
               </Link>
