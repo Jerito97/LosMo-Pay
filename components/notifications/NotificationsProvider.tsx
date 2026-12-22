@@ -14,6 +14,8 @@ export interface NotificationItem {
   type: "birthday" | "expense_added" | "payment_received" | "weekly_summary" | "payment_reminder";
   title: string;
   body: string;
+  targetType: "expense" | "user" | null;
+  targetId: string | null;
   createdAt: string;
 }
 

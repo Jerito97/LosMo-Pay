@@ -2,15 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { initials } from "@/lib/format";
+import { notificationUrl } from "@/lib/notificationUrl";
 import { useNotifications, type NotificationItem } from "./NotificationsProvider";
-
-const TYPE_TARGET: Record<NotificationItem["type"], string> = {
-  birthday: "/fechas",
-  expense_added: "/gastos",
-  payment_received: "/gastos",
-  weekly_summary: "/gastos",
-  payment_reminder: "/gastos",
-};
 
 const TYPE_TONE: Record<NotificationItem["type"], "a" | "b"> = {
   birthday: "a",
@@ -66,7 +59,7 @@ export function NotifDrawer() {
                     type="button"
                     onClick={() => {
                       closeDrawer();
-                      router.push(TYPE_TARGET[n.type]);
+                      router.push(notificationUrl(n));
                     }}
                     className="flex flex-1 items-start gap-2.5 py-3.5 pl-3.5 text-left"
                   >

@@ -1,3 +1,7 @@
+// Sin esto, una versión nueva de este archivo espera a que se cierre la app.
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+
 self.addEventListener("push", (event) => {
   if (!event.data) return;
   let data = {};
@@ -18,13 +22,20 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || "/inicio";
+  const url = new URL(event.notification.data?.url || "/inicio", self.location.origin).href;
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
-      for (const client of windowClients) {
-        if (client.url.includes(url) && "focus" in client) return client.focus();
+    (async () => {
+      const [client] = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      if (client) {
+        try {
+          await client.focus();
+          if (client.url !== url) await client.navigate(url);
+          return;
+        } catch {
+          // Algunos navegadores no dejan navegar una ventana ya abierta.
+        }
       }
-      if (clients.openWindow) return clients.openWindow(url);
-    }),
+      await self.clients.openWindow(url);
+    })(),
   );
 });

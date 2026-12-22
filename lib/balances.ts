@@ -142,6 +142,8 @@ export interface PaymentForLedger extends PaymentForBalance {
   id: string;
   createdAt: string;
   recordedBy: string | null;
+  /** Si es parte de un pago directo que saltea a alguien, qué pasó de verdad. */
+  compensation: string | null;
 }
 
 /** Detalle del saldo entre `meId` y `otherId`: monto neto + movimientos que lo explican. */
@@ -187,8 +189,8 @@ export function ledgerBetween(
       rows.push({
         kind: "payment",
         id: payment.id,
-        label: "Pago",
-        direction: "te pagó",
+        label: payment.compensation ? "Compensación" : "Pago",
+        direction: payment.compensation ?? "te pagó",
         amount: -payment.amount,
         date: payment.createdAt,
         recordedBy: payment.recordedBy,
@@ -197,8 +199,8 @@ export function ledgerBetween(
       rows.push({
         kind: "payment",
         id: payment.id,
-        label: "Pago",
-        direction: "le pagaste",
+        label: payment.compensation ? "Compensación" : "Pago",
+        direction: payment.compensation ?? "le pagaste",
         amount: payment.amount,
         date: payment.createdAt,
         recordedBy: payment.recordedBy,

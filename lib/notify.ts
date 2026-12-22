@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { db } from "@/lib/db/client";
 import { notifications, users, type NewNotification } from "@/lib/db/schema";
 import { sendPushToUsers } from "@/lib/push";
+import { notificationUrl } from "@/lib/notificationUrl";
 
 type NotifType = NewNotification["type"];
 
@@ -17,11 +18,6 @@ function prefKeyForType(type: NotifType): "cumple" | "gasto" | "resumen" | null 
   if (type === "weekly_summary") return "resumen";
   if (type === "payment_reminder") return null;
   return "gasto";
-}
-
-function urlForType(type: NotifType): string {
-  if (type === "birthday") return "/fechas";
-  return "/gastos";
 }
 
 export async function notifyUsers(
@@ -59,6 +55,6 @@ export async function notifyUsers(
     // El push se manda después de responder: una notificación lenta o un
     // endpoint caído nunca debe hacer esperar al usuario que cargó el gasto.
     const recipientIds = rows.map((row) => row.userId);
-    after(() => sendPushToUsers(recipientIds, { title: notif.title, body: notif.body, url: urlForType(notif.type) }));
+    after(() => sendPushToUsers(recipientIds, { title: notif.title, body: notif.body, url: notificationUrl(notif) }));
   }
 }

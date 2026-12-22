@@ -1,6 +1,7 @@
 import { desc } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { expenseParticipants, expenses, payments, users } from "@/lib/db/schema";
+import { readCompensation } from "@/lib/compensation";
 import type { ExpenseForLedger, PaymentForLedger } from "@/lib/balances";
 
 export async function getAllUsers() {
@@ -42,5 +43,6 @@ export async function getPayments(): Promise<PaymentForLedger[]> {
     amount: payment.amount,
     createdAt: payment.createdAt.toISOString(),
     recordedBy: payment.recordedBy,
+    compensation: readCompensation(payment.note),
   }));
 }

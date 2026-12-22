@@ -32,6 +32,7 @@ function payment(fromUserId: string, toUserId: string, amount: number): PaymentF
     amount,
     createdAt: "2026-11-18T00:00:00.000Z",
     recordedBy: fromUserId,
+    compensation: null,
   };
 }
 

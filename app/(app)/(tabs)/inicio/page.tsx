@@ -11,6 +11,7 @@ import {
   signedMoney,
   todayLabel,
 } from "@/lib/format";
+import { peopleIn, simplifyDebts } from "@/lib/simplify";
 import { sortByRecentExpenseActivity } from "@/lib/recency";
 import { InicioHeaderActions } from "@/components/inicio/InicioHeaderActions";
 import { InicioFeed } from "@/components/inicio/InicioFeed";
@@ -33,6 +34,10 @@ export default async function InicioPage() {
   const debts = users
     .map((u) => ({ id: u.id, name: u.username, alias: u.alias, amount: balance[u.id] ?? 0 }))
     .filter((d) => !isZeroMoney(d.amount));
+
+  const plan = simplifyDebts(users.map((u) => u.id), expenses, payments);
+  const showPlan =
+    plan.transfers < plan.debts && plan.steps.some((step) => peopleIn(step).includes(me.id));
 
   const withDays = users.map((u) => ({
     ...u,
@@ -109,6 +114,21 @@ export default async function InicioPage() {
             </span>
           </span>
           <span className="flex-none text-[16px] text-white">→</span>
+        </Link>
+      )}
+
+      {showPlan && (
+        <Link
+          href="/transferencias"
+          className="mt-2.5 flex items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15.5px] font-semibold">Menos transferencias</span>
+            <span className="mt-0.5 block text-[12.5px] text-muted">
+              El grupo queda a mano con {plan.transfers} en vez de {plan.debts}.
+            </span>
+          </span>
+          <span className="flex-none text-[16px] text-accent">→</span>
         </Link>
       )}
 
