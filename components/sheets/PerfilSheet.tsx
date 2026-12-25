@@ -34,10 +34,10 @@ export function PerfilSheet({
 
   return (
     <div className="flex flex-col pb-1">
-      <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+      <div className="headline text-[27px] leading-tight">
         {username}
       </div>
-      <div className="mt-1.5 text-[12px] text-muted">
+      <div className="mt-1.5 text-[14px] text-muted">
         {alias} · cumple el {birthdayLabel}
       </div>
       <div className="mt-4 flex flex-col">

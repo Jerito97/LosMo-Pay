@@ -47,7 +47,7 @@ export function JoinLeaveExpenseButton({
             ? "Sacarme de este gasto"
             : "Sumarme a este gasto"}
       </Button>
-      {error && <div className="mt-2 text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-2 text-[15px] font-medium text-owed">{error}</div>}
     </div>
   );
 }

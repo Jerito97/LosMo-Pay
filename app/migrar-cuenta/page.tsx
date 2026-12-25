@@ -46,16 +46,16 @@ function MigrarCuentaForm() {
 
   return (
     <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-[26px] py-[22px]">
-          <h1 className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+          <h1 className="headline text-[27px] leading-tight">
             Migrar mi cuenta vieja
           </h1>
-          <p className="mt-1.5 text-[13px] text-muted">
+          <p className="mt-1.5 text-[15px] text-muted">
             Probá que sos vos con tu usuario y PIN de antes, y dejamos tu cuenta con mail y
             contraseña de ahora en más.
           </p>
 
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu usuario viejo</span>
+            <span className="text-[15px] font-semibold">Tu usuario viejo</span>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -67,7 +67,7 @@ function MigrarCuentaForm() {
           </label>
 
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu PIN viejo</span>
+            <span className="text-[15px] font-semibold">Tu PIN viejo</span>
             <input
               value={pin}
               onChange={(e) => setPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
@@ -82,7 +82,7 @@ function MigrarCuentaForm() {
           <div className="mt-6 h-px bg-line" />
 
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu mail nuevo</span>
+            <span className="text-[15px] font-semibold">Tu mail nuevo</span>
             <input
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -95,7 +95,7 @@ function MigrarCuentaForm() {
           </label>
 
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu contraseña nueva</span>
+            <span className="text-[15px] font-semibold">Tu contraseña nueva</span>
             <input
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -108,7 +108,7 @@ function MigrarCuentaForm() {
             />
           </label>
 
-          {error && <div className="mt-4 text-[13px] font-medium text-rose">{error}</div>}
+          {error && <div className="mt-4 text-[15px] font-medium text-owed">{error}</div>}
 
           <button
             type="submit"
@@ -120,7 +120,7 @@ function MigrarCuentaForm() {
 
           <Link
             href="/login"
-            className="mt-5 block text-center text-[12px] font-semibold text-accent"
+            className="mt-5 block text-center text-[14px] font-semibold text-accent"
           >
             Volver a entrar
           </Link>

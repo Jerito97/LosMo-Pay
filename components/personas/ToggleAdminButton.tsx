@@ -30,7 +30,7 @@ export function ToggleAdminButton({ personId, isAdmin }: { personId: string; isA
       <Button variant="secondary" onClick={handleClick} disabled={pending}>
         {pending ? "Guardando…" : isAdmin ? "Sacar admin" : "Hacer admin"}
       </Button>
-      {error && <div className="mt-2 text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-2 text-[15px] font-medium text-owed">{error}</div>}
     </div>
   );
 }

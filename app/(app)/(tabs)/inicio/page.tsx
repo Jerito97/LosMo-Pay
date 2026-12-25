@@ -2,22 +2,12 @@ import Link from "next/link";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { computeBalances, netTotal } from "@/lib/balances";
-import { daysUntilNextBirthday, ageTurning } from "@/lib/dates";
-import {
-  balanceFontSizeClass,
-  formatBirthdayShort,
-  initials,
-  isZeroMoney,
-  signedMoney,
-  todayLabel,
-} from "@/lib/format";
+import { ageTurning, daysUntilNextBirthday } from "@/lib/dates";
+import { balanceFontSizeClass, isZeroMoney, money } from "@/lib/format";
 import { peopleIn, simplifyDebts } from "@/lib/simplify";
-import { sortByRecentExpenseActivity } from "@/lib/recency";
 import { InicioHeaderActions } from "@/components/inicio/InicioHeaderActions";
-import { InicioFeed } from "@/components/inicio/InicioFeed";
-import { PendingDebts } from "@/components/inicio/PendingDebts";
-import { GastosFabTrigger } from "@/components/gastos/GastosFabTrigger";
-import { WineCard } from "@/components/ui/Card";
+import { DebtBands } from "@/components/inicio/DebtBands";
+import { ArrowRight } from "@/components/ui/icons";
 
 export default async function InicioPage() {
   const me = await requireCurrentUser();
@@ -29,7 +19,7 @@ export default async function InicioPage() {
 
   const balance = computeBalances(me.id, expenses, payments);
   const net = netTotal(balance);
-  const netLabel = net === 0 ? "Al día" : signedMoney(net);
+  const netLabel = money(net);
 
   const debts = users
     .map((u) => ({ id: u.id, name: u.username, alias: u.alias, amount: balance[u.id] ?? 0 }))
@@ -38,111 +28,85 @@ export default async function InicioPage() {
   const plan = simplifyDebts(users.map((u) => u.id), expenses, payments);
   const showPlan =
     plan.transfers < plan.debts && plan.steps.some((step) => peopleIn(step).includes(me.id));
+  const myTransfers = plan.steps.filter((step) => step.from === me.id || step.to === me.id);
+  const onlyTransfer = myTransfers.length === 1 && debts.length > 1 ? myTransfers[0] : null;
+  // Ya hizo lo suyo: lo que le queda abierto se cancela con lo que falta que
+  // transfieran los demás. Sin aclararlo, las franjas invitan a pagar de más.
+  const waitingOnOthers = debts.length > 0 && isZeroMoney(net) && myTransfers.length === 0;
+  const nameOf = (id: string | null) => users.find((u) => u.id === id)?.username ?? "?";
 
-  const withDays = users.map((u) => ({
-    ...u,
-    days: daysUntilNextBirthday(u.birthday),
-    age: ageTurning(u.birthday),
-  }));
-
-  const today = withDays.find((u) => u.days === 0);
-  const feed = withDays
-    .filter((u) => u.days > 0)
-    .sort((a, b) => a.days - b.days)
-    .map((u) => ({
-      id: u.id,
-      name: u.id === me.id ? `${u.username} (vos)` : u.username,
-      days: u.days,
-      dateShort: formatBirthdayShort(u.birthday),
-      ageLabel: `cumple ${u.age}`,
-    }));
+  const birthdays = users.filter((u) => daysUntilNextBirthday(u.birthday) === 0);
 
   return (
-    <div className="px-[18px] pt-14 pb-[172px]">
-      <div className="flex items-start justify-between gap-3 px-1">
-        <div className="min-w-0">
-          <div className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
-            {todayLabel()}
-          </div>
-          <h1 className="mt-2.5 font-[family-name:var(--font-display)] text-[36px] leading-[1.02] font-normal">
-            Hola, {me.username}.
-          </h1>
-        </div>
+    <>
+      <header className="flex items-center justify-between gap-3 page-top px-5">
+        <span className="min-w-0 truncate text-[17px] font-semibold">Hola, {me.username}</span>
         <InicioHeaderActions
           meId={me.id}
           username={me.username}
           alias={me.alias}
           birthdayLabel={me.birthday}
         />
+      </header>
+
+      <div className="px-5 pt-1.5 pb-4.5">
+        <div className="text-[17px] font-medium text-muted">
+          {isZeroMoney(net) ? "Tu saldo" : net < 0 ? "En total debés" : "En total te deben"}
+        </div>
+        <h1 className={`headline leading-none whitespace-nowrap ${balanceFontSizeClass(netLabel)}`}>
+          {netLabel}
+        </h1>
       </div>
 
-      <Link href="/gastos" className="mt-4.5 block">
-        <WineCard>
-          <span className="flex items-baseline justify-between gap-2.5">
-            <span className="text-[10px] font-bold tracking-[0.18em] text-onwine3 uppercase">
-              Tu saldo
-            </span>
-            <span className="text-[11.5px] text-onwine2">
-              {net > 0 ? "te deben" : net < 0 ? "debés" : "sin deudas abiertas"}
-            </span>
-          </span>
-          <span className="mt-1.5 flex items-end justify-between gap-2.5">
-            <span
-              className={`font-[family-name:var(--font-display)] ${balanceFontSizeClass(netLabel)} leading-[0.95] whitespace-nowrap`}
-            >
-              {netLabel}
-            </span>
-            <span className="flex-none pb-1.5 text-[16px] text-onwine3">→</span>
-          </span>
-        </WineCard>
-      </Link>
-
-      {today && (
+      {birthdays.map((person) => (
         <Link
-          href="/fechas"
-          className="mt-2.5 flex items-center gap-3.5 rounded-[18px] bg-rose p-3.5"
+          key={person.id}
+          href="/personas?ver=cumples"
+          className="flex items-center justify-between gap-3 bg-rose px-5 py-3.5 text-onrose"
         >
-          <span className="flex h-[42px] w-[42px] flex-none items-center justify-center rounded-full bg-wine text-[14px] font-bold text-onwine">
-            {initials(today.username)}
+          <span className="min-w-0 text-[17px] font-medium">
+            {person.id === me.id ? (
+              <b className="font-bold">¡Feliz cumple!</b>
+            ) : (
+              <>
+                Hoy cumple <b className="font-bold">{person.username}</b>
+              </>
+            )}
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[10px] font-bold tracking-[0.18em] text-white uppercase">
-              Hoy cumple
-            </span>
-            <span className="mt-1 block font-[family-name:var(--font-display)] text-[23px] leading-tight text-white">
-              {today.username} · cumple {today.age}
-            </span>
-          </span>
-          <span className="flex-none text-[16px] text-white">→</span>
+          <span className="flex-none text-[17px] font-bold">{ageTurning(person.birthday)} años</span>
         </Link>
-      )}
+      ))}
 
-      {showPlan && (
+      <DebtBands debts={debts} openFirst={!waitingOnOthers} />
+
+      {(showPlan || waitingOnOthers) && (
         <Link
           href="/transferencias"
-          className="mt-2.5 flex items-center gap-3 rounded-2xl border border-line bg-card p-3.5 shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
+          className="flex min-h-16 items-center justify-between gap-3.5 px-5 py-3 text-[16px] leading-[1.3]"
         >
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15.5px] font-semibold">Menos transferencias</span>
-            <span className="mt-0.5 block text-[12.5px] text-muted">
-              El grupo queda a mano con {plan.transfers} en vez de {plan.debts}.
-            </span>
+          <span>
+            {waitingOnOthers ? (
+              <>
+                <b className="font-bold">No te toca transferir nada.</b> Lo que debés y lo que te
+                deben se compensa entre todos.
+              </>
+            ) : onlyTransfer ? (
+              <>
+                <b className="font-bold">Resolvelo con una sola transferencia:</b>{" "}
+                {onlyTransfer.from === me.id
+                  ? `${money(onlyTransfer.amount)} a ${nameOf(onlyTransfer.to)}.`
+                  : `${nameOf(onlyTransfer.from)} te pasa ${money(onlyTransfer.amount)}.`}
+              </>
+            ) : (
+              <>
+                <b className="font-bold">Menos transferencias:</b> el grupo queda a mano con{" "}
+                {plan.transfers} en vez de {plan.debts}.
+              </>
+            )}
           </span>
-          <span className="flex-none text-[16px] text-accent">→</span>
+          <ArrowRight />
         </Link>
       )}
-
-      <PendingDebts debts={debts} />
-
-      <InicioFeed people={feed} />
-
-      <GastosFabTrigger
-        meId={me.id}
-        users={sortByRecentExpenseActivity(users, expenses).map((u) => ({
-          id: u.id,
-          username: u.username,
-        }))}
-      />
-    </div>
+    </>
   );
 }

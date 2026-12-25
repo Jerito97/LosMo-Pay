@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  balanceLookup,
   computeBalances,
   ledgerBetween,
   netTotal,
+  openRows,
   pendingAmount,
+  shareLeft,
   suggestedCollect,
   type ExpenseForLedger,
   type PaymentForLedger,
@@ -52,8 +55,8 @@ test("quien pagó con el redondeo viejo no queda debiendo $1", () => {
   const link = expense(10000, "jimbo", ["jimbo", "tomas", "monti"]);
   const payments = [payment("tomas", "jimbo", 3333), payment("monti", "jimbo", 3334)];
   assert.equal(ledgerBetween("jimbo", "tomas", [link], payments).amount, 0);
-  assert.equal(pendingAmount("jimbo", link, [link], payments), 0);
-  assert.equal(pendingAmount("tomas", link, [link], payments), 0);
+  assert.equal(pendingAmount("jimbo", link, balanceLookup([link], payments)), 0);
+  assert.equal(pendingAmount("tomas", link, balanceLookup([link], payments)), 0);
 });
 
 test("solo se perdona el redondeo, no una deuda real", () => {
@@ -76,7 +79,7 @@ test("un gasto queda pendiente solo por lo que falta", () => {
   const pago = expense(30000, "monti", ["jimbo", "monti"]);
   const all = [link, pago];
   const pending = (me: string, e: ExpenseForLedger, payments: PaymentForLedger[] = []) =>
-    pendingAmount(me, e, all, payments);
+    pendingAmount(me, e, balanceLookup(all, payments));
 
   assert.equal(pending("jimbo", link), 3334, "a monti no hay que cobrarle: en total se le debe");
   assert.equal(pending("monti", link), 0);
@@ -110,7 +113,37 @@ test("en cualquier grupo la plata cierra y las dos puntas ven lo mismo", () => {
         const amount = ledgerBetween(x, y, expenses, payments).amount;
         assert.equal(amount + ledgerBetween(y, x, expenses, payments).amount, 0);
         assert.equal(amount - (balances.get(x)?.[y] ?? 0), 0);
+        const { rows } = ledgerBetween(x, y, expenses, payments);
+        if (amount !== 0) {
+          assert.equal(openRows(rows).reduce((sum, row) => sum + row.amount, 0), amount);
+        }
       }
     }
   }
+});
+
+test("lo que falta de cada parte baja con los pagos y nunca pasa del total adeudado", () => {
+  const pelotas = expense(37200, "jimbo", ["jimbo", "fede", "lucho"]);
+  const left = (id: string, payments: PaymentForLedger[]) =>
+    shareLeft(pelotas, id, balanceLookup([pelotas], payments));
+  assert.equal(left("jimbo", []), 0);
+  assert.equal(left("fede", []), 12400);
+  assert.equal(left("lucho", [payment("lucho", "jimbo", 8200)]), 4200);
+  assert.equal(left("lucho", [payment("lucho", "jimbo", 12400)]), 0);
+  assert.equal(left("lucho", [payment("lucho", "jimbo", 20000)]), 0);
+});
+
+test("el detalle del saldo arranca desde la última vez que quedaron a mano", () => {
+  const at = (date: string, amount: number) => ({
+    ...expense(amount * 2, "nacho", ["nacho", "jimbo"]),
+    expenseDate: date,
+  });
+  const expenses = [at("2026-10-01", 5000), at("2026-12-10", 3000), at("2026-12-12", 15500)];
+  const payments = [
+    { ...payment("jimbo", "nacho", 5000), createdAt: "2026-10-05T12:00:00.000Z" },
+    { ...payment("jimbo", "nacho", 1000), createdAt: "2026-12-11T12:00:00.000Z" },
+  ];
+  const { amount, rows } = ledgerBetween("jimbo", "nacho", expenses, payments);
+  assert.equal(amount, -17500);
+  assert.deepEqual(openRows(rows).map((row) => row.amount), [-15500, 1000, -3000]);
 });

@@ -29,19 +29,20 @@ export function NotifDrawer() {
           className="ml-auto flex h-full w-[310px] flex-col bg-paper shadow-[-18px_0_40px_rgba(43,16,21,0.25)] [animation:rIn_.24s_cubic-bezier(.2,.8,.3,1)]"
           onClick={(event) => event.stopPropagation()}
         >
-          <div className="flex flex-none items-start justify-between gap-2.5 bg-wine px-[18px] pt-[58px] pb-[18px] text-onwine">
+          <div className="flex flex-none items-start justify-between gap-2.5 bg-wine px-[18px] pt-[calc(24px+env(safe-area-inset-top))] pb-[18px] text-onwine">
             <span>
-              <span className="block font-[family-name:var(--font-display)] text-[26px] leading-none">
+              <span className="block headline text-[26px] leading-none">
                 Avisos
               </span>
-              <span className="mt-1 block text-[11px] font-semibold text-onwine3">
+              <span className="mt-1 block text-[14px] font-semibold text-onwine3">
                 {notifications.length ? `${notifications.length} sin leer` : "todo leído"}
               </span>
             </span>
             <button
               type="button"
+              aria-label="Cerrar avisos"
               onClick={closeDrawer}
-              className="flex h-[30px] w-[30px] flex-none cursor-pointer items-center justify-center rounded-full border border-[rgba(247,233,228,0.4)] bg-transparent text-[12px] text-onwine"
+              className="-mt-2 flex h-11 w-11 flex-none cursor-pointer items-center justify-center text-[18px] text-onwine"
             >
               ✕
             </button>
@@ -53,7 +54,7 @@ export function NotifDrawer() {
               return (
                 <div
                   key={n.id}
-                  className="mt-2.5 flex items-start gap-1 rounded-2xl border border-line bg-card pr-0.5 shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
+                  className="mt-2.5 flex items-start gap-1 rounded-2xl border border-line bg-card pr-0.5"
                 >
                   <button
                     type="button"
@@ -64,27 +65,28 @@ export function NotifDrawer() {
                     className="flex flex-1 items-start gap-2.5 py-3.5 pl-3.5 text-left"
                   >
                     <span
-                      className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full text-[11px] font-bold"
+                      className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full text-[14px] font-bold"
                       style={{
-                        background: tone === "a" ? "var(--rose2)" : "#e2cfc6",
-                        color: tone === "a" ? "#fff" : "var(--wine)",
+                        background: tone === "a" ? "var(--rose)" : "var(--due2)",
+                        color: tone === "a" ? "var(--onrose)" : "var(--ondue)",
                       }}
                     >
                       {initials(n.title)}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[14px] font-semibold leading-tight">
+                      <span className="block text-[16px] font-semibold leading-tight">
                         {n.title}
                       </span>
-                      <span className="mt-[3px] block text-[12px] leading-snug text-muted">
+                      <span className="mt-[3px] block text-[14px] leading-snug text-muted">
                         {n.body}
                       </span>
                     </span>
                   </button>
                   <button
                     type="button"
+                    aria-label="Descartar aviso"
                     onClick={() => dismiss(n.id)}
-                    className="h-12 w-8 flex-none cursor-pointer text-[12px] text-faint"
+                    className="h-12 w-11 flex-none cursor-pointer text-[14px] text-faint"
                   >
                     ✕
                   </button>
@@ -92,7 +94,7 @@ export function NotifDrawer() {
               );
             })}
             {notifications.length === 0 && (
-              <div className="px-1.5 py-10 text-center text-[13px] text-muted">
+              <div className="px-1.5 py-10 text-center text-[15px] text-muted">
                 Estás al día.
               </div>
             )}
@@ -101,7 +103,7 @@ export function NotifDrawer() {
           <button
             type="button"
             onClick={dismissAll}
-            className="mx-[18px] my-3.5 flex-none cursor-pointer rounded-full border border-line2 py-3.5 text-[11px] font-bold tracking-wide text-accent uppercase"
+            className="mx-[18px] my-3.5 flex-none cursor-pointer rounded-full border border-line2 py-3.5 text-[14px] font-medium text-accent"
             style={{ marginBottom: "calc(28px + env(safe-area-inset-bottom))" }}
           >
             Marcar todo leído

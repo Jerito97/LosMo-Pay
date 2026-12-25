@@ -45,34 +45,34 @@ export function EditExpenseSheet({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+        <div className="headline text-[27px] leading-tight">
           Editar gasto
         </div>
-        <div className="mt-1.5 text-[12px] text-muted">Corregí la descripción o el monto</div>
+        <div className="mt-1.5 text-[14px] text-muted">Corregí la descripción o el monto</div>
       </div>
 
       <label className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-semibold">Descripción</span>
+        <span className="text-[15px] font-semibold">Descripción</span>
         <input
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Súper del finde"
-          className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"
+          className="w-full rounded-xl border border-line bg-card p-3.5 text-[16px] font-medium text-ink outline-none"
         />
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-semibold">Monto</span>
+        <span className="text-[15px] font-semibold">Monto</span>
         <input
           value={amount}
           onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           inputMode="decimal"
           placeholder="$0"
-          className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"
+          className="w-full rounded-xl border border-line bg-card p-3.5 text-[16px] font-medium text-ink outline-none"
         />
       </label>
 
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="text-[15px] font-medium text-owed">{error}</div>}
 
       <Button onClick={handleSubmit} disabled={pending}>
         {pending ? "Guardando…" : "Guardar cambios"}

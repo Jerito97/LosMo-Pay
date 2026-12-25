@@ -75,7 +75,7 @@ function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-[26px] py-[22px]">
       <label className="block">
-        <span className="text-[13.5px] font-semibold">Tu mail</span>
+        <span className="text-[15px] font-semibold">Tu mail</span>
         <input
           value={email}
           onChange={(e) => {
@@ -94,7 +94,7 @@ function LoginForm() {
       {isNewUser && (
         <>
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu nombre completo</span>
+            <span className="text-[15px] font-semibold">Tu nombre completo</span>
             <input
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
@@ -104,7 +104,7 @@ function LoginForm() {
             />
           </label>
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu apodo</span>
+            <span className="text-[15px] font-semibold">Tu apodo</span>
             <input
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -114,7 +114,7 @@ function LoginForm() {
             />
           </label>
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Alias para que te transfieran</span>
+            <span className="text-[15px] font-semibold">Alias para que te transfieran</span>
             <input
               value={alias}
               onChange={(e) => setAlias(e.target.value)}
@@ -124,7 +124,7 @@ function LoginForm() {
             />
           </label>
           <label className="mt-6 block">
-            <span className="text-[13.5px] font-semibold">Tu cumpleaños</span>
+            <span className="text-[15px] font-semibold">Tu cumpleaños</span>
             <input
               type="date"
               value={birthday}
@@ -137,9 +137,9 @@ function LoginForm() {
       )}
 
       <div className="mt-6 flex items-baseline justify-between">
-        <span className="text-[13.5px] font-semibold">Contraseña</span>
+        <span className="text-[15px] font-semibold">Contraseña</span>
         {!isNewUser && (
-          <Link href="/forgot-password" className="text-[11.5px] font-semibold text-accent">
+          <Link href="/forgot-password" className="text-[14px] font-semibold text-accent">
             ¿La olvidaste?
           </Link>
         )}
@@ -156,7 +156,7 @@ function LoginForm() {
       />
 
       {error && (
-        <div className="mt-4 text-[13px] font-medium text-rose">
+        <div className="mt-4 text-[15px] font-medium text-owed">
           {error}
           {error.includes("usuario y PIN") && (
             <>
@@ -178,12 +178,12 @@ function LoginForm() {
       </button>
 
       {isNewUser && (
-        <p className="mt-4 text-center text-[12px] text-muted">
+        <p className="mt-4 text-center text-[14px] text-muted">
           No encontramos ese mail en el grupo: vamos a crear tu cuenta.
         </p>
       )}
 
-      <Link href={migrarHref} className="mt-5 block text-center text-[12px] font-semibold text-accent">
+      <Link href={migrarHref} className="mt-5 block text-center text-[14px] font-semibold text-accent">
         ¿Tenés una cuenta vieja con usuario y PIN?
       </Link>
     </form>

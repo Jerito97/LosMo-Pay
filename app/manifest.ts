@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: "#f7f2ec",
-    theme_color: "#4a0e1a",
+    background_color: "#ffffff",
+    theme_color: "#570115",
     icons: [
       {
         src: "/logo-losmo-pay.png",

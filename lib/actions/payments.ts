@@ -8,6 +8,7 @@ import { payments } from "@/lib/db/schema";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { notifyUsers } from "@/lib/notify";
 import { readCompensation, writeCompensation } from "@/lib/compensation";
+import { ledgerBetween } from "@/lib/balances";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { money } from "@/lib/format";
 import { peopleIn, simplifyDebts, stepKey } from "@/lib/simplify";
@@ -16,16 +17,32 @@ export async function createPayment(input: {
   counterpartyId: string;
   amount: number;
   direction: "pay" | "collect";
-}) {
+  /** Saldo que se veía al tocar el botón: si ya cambió, no se registra. */
+  expectedNet?: number;
+}): Promise<string> {
   const me = await requireCurrentUser();
   if (!Number.isFinite(input.amount) || input.amount <= 0) {
     throw new Error("El monto tiene que ser mayor a cero");
   }
 
+  if (input.expectedNet !== undefined) {
+    const [allExpenses, allPayments] = await Promise.all([
+      getExpensesWithParticipants(),
+      getPayments(),
+    ]);
+    const net = ledgerBetween(me.id, input.counterpartyId, allExpenses, allPayments).amount;
+    if (Math.round(net) !== Math.round(input.expectedNet)) {
+      throw new Error("Las cuentas cambiaron recién. Fijate de nuevo.");
+    }
+  }
+
   const fromUserId = input.direction === "pay" ? me.id : input.counterpartyId;
   const toUserId = input.direction === "pay" ? input.counterpartyId : me.id;
 
-  await db.insert(payments).values({ fromUserId, toUserId, amount: input.amount, recordedBy: me.id });
+  const [created] = await db
+    .insert(payments)
+    .values({ fromUserId, toUserId, amount: input.amount, recordedBy: me.id })
+    .returning({ id: payments.id });
 
   await notifyUsers([input.counterpartyId], {
     type: "payment_received",
@@ -41,6 +58,7 @@ export async function createPayment(input: {
   revalidatePath("/personas");
   revalidatePath("/gastos");
   revalidatePath("/inicio");
+  return created.id;
 }
 
 /**

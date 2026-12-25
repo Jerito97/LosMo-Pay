@@ -31,11 +31,11 @@ export function DeletePaymentButton({ paymentId }: { paymentId: string }) {
         onClick={handleClick}
         disabled={pending}
         aria-label="Deshacer pago"
-        className="flex h-7 w-7 items-center justify-center rounded-full border border-line2 text-[12px] font-bold text-rose disabled:opacity-50"
+        className="flex h-7 w-7 items-center justify-center rounded-full border border-line2 text-[14px] font-bold text-owed disabled:opacity-50"
       >
         {pending ? "…" : "✕"}
       </button>
-      {error && <div className="mt-1 text-[11px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-1 text-[14px] font-medium text-owed">{error}</div>}
     </span>
   );
 }

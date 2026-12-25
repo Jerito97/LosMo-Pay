@@ -23,6 +23,7 @@ export function InicioHeaderActions({
       <NotifBell />
       <button
         type="button"
+        aria-label="Tu perfil y ajustes"
         onClick={() =>
           openSheet(
             <PerfilSheet
@@ -33,7 +34,7 @@ export function InicioHeaderActions({
             />,
           )
         }
-        className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-wine text-[13px] font-bold text-onwine"
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-wine text-[15px] font-bold text-onwine"
       >
         {initials(username)}
       </button>

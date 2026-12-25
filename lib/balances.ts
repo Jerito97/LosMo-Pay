@@ -214,30 +214,69 @@ export function ledgerBetween(
   return { amount: forgiveRounding(total, uneven, hasPayments), rows };
 }
 
+/** Saldo de `a` contra `b` (positivo: b le debe a a). */
+export type BalanceLookup = (a: string, b: string) => number;
+
+/** Recuerda lo ya calculado: las listas preguntan muchas veces por los mismos pares. */
+export function balanceLookup(
+  expenses: ExpenseForBalance[],
+  payments: PaymentForBalance[],
+): BalanceLookup {
+  const cache = new Map<string, Record<string, number>>();
+  return (a, b) => {
+    let balances = cache.get(a);
+    if (!balances) {
+      balances = computeBalances(a, expenses, payments);
+      cache.set(a, balances);
+    }
+    return balances[b] ?? 0;
+  };
+}
+
+/**
+ * Lo que a un participante le falta pagar de un gasto puntual. El reparto
+ * nunca cambia al pagar, así que lo que sigue abierto sale del saldo total
+ * con quien pagó, con la parte de este gasto como tope.
+ */
+export function shareLeft(
+  expense: ExpenseForBalance,
+  participantId: string,
+  balance: BalanceLookup,
+): number {
+  if (participantId === expense.payerId) return 0;
+  const owed = balance(expense.payerId, participantId);
+  return isZeroMoney(owed) ? 0 : suggestedCollect(shareOf(expense), owed);
+}
+
 /**
  * Lo que a `meId` le falta resolver de un gasto puntual: positivo si le falta
- * cobrar, negativo si le falta pagar, 0 si está saldado o no participa. El
- * reparto nunca cambia al pagar, así que lo que sigue abierto sale del saldo
- * total entre las dos personas, con la parte de este gasto como tope.
+ * cobrar, negativo si le falta pagar, 0 si está saldado o no participa.
  */
 export function pendingAmount(
   meId: string,
-  expense: ExpenseForLedger,
-  expenses: ExpenseForLedger[],
-  payments: PaymentForLedger[],
+  expense: ExpenseForBalance,
+  balance: BalanceLookup,
 ): number {
-  const share = shareOf(expense);
-  const owedBetween = (creditorId: string, debtorId: string) => {
-    const { amount } = ledgerBetween(creditorId, debtorId, expenses, payments);
-    return isZeroMoney(amount) ? 0 : suggestedCollect(share, amount);
-  };
-
   if (expense.payerId === meId) {
-    return expense.participantIds
-      .filter((id) => id !== meId)
-      .reduce((sum, id) => sum + owedBetween(meId, id), 0);
+    return expense.participantIds.reduce((sum, id) => sum + shareLeft(expense, id, balance), 0);
   }
   if (!expense.participantIds.includes(meId)) return 0;
-  const owed = owedBetween(expense.payerId, meId);
-  return owed === 0 ? 0 : -owed;
+  const left = shareLeft(expense, meId, balance);
+  return left === 0 ? 0 : -left;
+}
+
+/**
+ * Los movimientos que explican el saldo de hoy: los que vinieron después de
+ * la última vez que las dos personas quedaron a mano. `rows` viene del más
+ * nuevo al más viejo, como lo devuelve `ledgerBetween`.
+ */
+export function openRows(rows: LedgerRow[]): LedgerRow[] {
+  let pending = rows.reduce((sum, row) => sum + row.amount, 0);
+  const open: LedgerRow[] = [];
+  for (const row of rows) {
+    if (isZeroMoney(pending)) break;
+    open.push(row);
+    pending -= row.amount;
+  }
+  return open;
 }

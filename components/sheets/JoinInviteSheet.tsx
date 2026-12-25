@@ -48,15 +48,15 @@ export function JoinInviteSheet({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+        <div className="headline text-[27px] leading-tight">
           ¿Te sumás a este gasto?
         </div>
-        <div className="mt-1.5 text-[12px] text-muted">
+        <div className="mt-1.5 text-[14px] text-muted">
           &quot;{description}&quot; · {money(amount)}
         </div>
       </div>
 
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="text-[15px] font-medium text-owed">{error}</div>}
 
       <Button onClick={handleJoin} disabled={pending}>
         {pending ? "Sumando…" : "Sí, sumarme"}

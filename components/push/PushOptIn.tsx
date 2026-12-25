@@ -93,19 +93,19 @@ export function PushOptIn() {
 
   return (
     <>
-      <div className="mt-6 px-1 text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
+      <div className="mt-6 px-1 text-[14px] font-medium text-accent">
         Notificaciones push
       </div>
 
       {status === "unsupported" && (
-        <div className="mt-2.5 rounded-2xl border border-line bg-card p-3.5 text-[12px] text-muted">
+        <div className="mt-2.5 rounded-2xl border border-line bg-card p-3.5 text-[14px] text-muted">
           Tu navegador no soporta notificaciones push. En iPhone, agregá LosMo Pay a la pantalla de
           inicio primero (compartir → Agregar a inicio) y abrila desde ahí.
         </div>
       )}
 
       {status === "denied" && (
-        <div className="mt-2.5 rounded-2xl border border-line bg-card p-3.5 text-[12px] text-muted">
+        <div className="mt-2.5 rounded-2xl border border-line bg-card p-3.5 text-[14px] text-muted">
           Bloqueaste las notificaciones para esta app. Para activarlas, habilitalas desde los
           ajustes del navegador o del teléfono.
         </div>
@@ -116,13 +116,13 @@ export function PushOptIn() {
           type="button"
           disabled={busy}
           onClick={status === "on" ? handleDisable : handleEnable}
-          className="mt-2.5 flex w-full items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 text-left shadow-[0_2px_8px_rgba(43,16,21,0.04)] disabled:opacity-60"
+          className="mt-2.5 flex w-full items-center gap-3.5 rounded-2xl border border-line bg-card p-3.5 text-left disabled:opacity-60"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-[14.5px] font-semibold">
+            <span className="block text-[15px] font-semibold">
               {status === "on" ? "Desactivar notificaciones push" : "Activar notificaciones push"}
             </span>
-            <span className="mt-0.5 block text-[11.5px] text-muted">
+            <span className="mt-0.5 block text-[14px] text-muted">
               {status === "on"
                 ? "Dejás de recibir avisos en este teléfono"
                 : "Recibí los avisos aunque no tengas la app abierta"}
@@ -131,7 +131,7 @@ export function PushOptIn() {
         </button>
       )}
 
-      {error && <div className="mt-2 px-1 text-[12px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-2 px-1 text-[14px] font-medium text-owed">{error}</div>}
     </>
   );
 }

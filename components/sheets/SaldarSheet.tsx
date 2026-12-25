@@ -48,24 +48,24 @@ export function SaldarSheet({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+        <div className="headline text-[27px] leading-tight">
           {collecting ? `${counterpartyName} te pagó` : `Le pagaste a ${counterpartyName}`}
         </div>
-        <div className="mt-1.5 text-[12px] text-muted">
+        <div className="mt-1.5 text-[14px] text-muted">
           Queda registrado y se descuenta del saldo entre ustedes. Si fue otro monto, corregilo.
         </div>
       </div>
       <label className="flex flex-col gap-2">
-        <span className="text-[13.5px] font-semibold">{collecting ? "Cuánto te pagó" : "Cuánto le pagaste"}</span>
+        <span className="text-[15px] font-semibold">{collecting ? "Cuánto te pagó" : "Cuánto le pagaste"}</span>
         <input
           value={amount}
           onChange={(e) => setAmount(formatAmountInput(e.target.value))}
           inputMode="decimal"
           placeholder="$12.150"
-          className="w-full rounded-xl border border-line bg-card p-3.5 text-[15.5px] font-medium text-ink outline-none"
+          className="w-full rounded-xl border border-line bg-card p-3.5 text-[16px] font-medium text-ink outline-none"
         />
       </label>
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="text-[15px] font-medium text-owed">{error}</div>}
       <Button onClick={handleSubmit} disabled={pending}>
         {pending ? "Guardando…" : collecting ? "Marcar como cobrado" : "Marcar como pagado"}
       </Button>

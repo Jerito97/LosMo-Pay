@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
+import { Share } from "@/components/ui/icons";
 import { useToast } from "@/components/providers/OverlayProvider";
 import { money } from "@/lib/format";
 
@@ -37,8 +37,13 @@ export function ShareExpenseButton({
   }
 
   return (
-    <Button variant="success" onClick={handleShare}>
-      Compartir / invitar
-    </Button>
+    <button
+      type="button"
+      onClick={handleShare}
+      className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-success pr-4 pl-3 text-[16px] font-semibold text-onsuccess"
+    >
+      <Share size={20} />
+      Compartir
+    </button>
   );
 }

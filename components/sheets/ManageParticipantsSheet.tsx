@@ -55,10 +55,10 @@ export function ManageParticipantsSheet({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+        <div className="headline text-[27px] leading-tight">
           Editar participantes
         </div>
-        <div className="mt-1.5 text-[12px] text-muted">
+        <div className="mt-1.5 text-[14px] text-muted">
           Sumá o sacá a cualquier persona del grupo
         </div>
       </div>
@@ -72,7 +72,7 @@ export function ManageParticipantsSheet({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Buscar entre ${users.length} personas`}
-          className="min-w-0 flex-1 bg-transparent py-3.5 text-[14.5px] font-medium text-ink outline-none"
+          className="min-w-0 flex-1 bg-transparent py-3.5 text-[16px] font-medium text-ink outline-none"
         />
       </div>
 
@@ -80,22 +80,22 @@ export function ManageParticipantsSheet({
         <button
           type="button"
           onClick={() => setSelected(users.map((u) => u.id))}
-          className="flex-none rounded-full border border-line2 px-3 py-2 text-[12px] font-semibold text-brand-ink whitespace-nowrap"
+          className="flex-none rounded-full border border-line2 px-3 py-2 text-[14px] font-semibold text-brand-ink whitespace-nowrap"
         >
           Todos ({users.length})
         </button>
         <button
           type="button"
           onClick={() => setSelected([])}
-          className="flex-none rounded-full border border-line2 px-3 py-2 text-[12px] font-semibold text-brand-ink whitespace-nowrap"
+          className="flex-none rounded-full border border-line2 px-3 py-2 text-[14px] font-semibold text-brand-ink whitespace-nowrap"
         >
           Ninguno
         </button>
       </div>
 
       <div className="flex items-center justify-between gap-2.5">
-        <span className="text-[13.5px] font-semibold">Participantes</span>
-        <span className="text-[12px] font-bold text-accent">
+        <span className="text-[15px] font-semibold">Participantes</span>
+        <span className="text-[14px] font-bold text-accent">
           {selected.length} de {users.length}
         </span>
       </div>
@@ -115,7 +115,7 @@ export function ManageParticipantsSheet({
                 {u.id === meId ? `${u.username} (vos)` : u.username}
               </span>
               <span
-                className="flex h-6 w-6 flex-none items-center justify-center rounded-[7px] border-[1.5px] text-[13px] font-bold text-onwine"
+                className="flex h-6 w-6 flex-none items-center justify-center rounded-[7px] border-[1.5px] text-[15px] font-bold text-onwine"
                 style={{
                   borderColor: on ? "var(--wine)" : "var(--line2)",
                   background: on ? "var(--wine)" : "transparent",
@@ -127,11 +127,11 @@ export function ManageParticipantsSheet({
           );
         })}
         {filtered.length === 0 && (
-          <div className="px-0.5 py-4.5 text-[13px] text-muted">Nadie con ese nombre.</div>
+          <div className="px-0.5 py-4.5 text-[15px] text-muted">Nadie con ese nombre.</div>
         )}
       </div>
 
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="text-[15px] font-medium text-owed">{error}</div>}
 
       <Button onClick={handleSubmit} disabled={pending}>
         {pending ? "Guardando…" : "Guardar cambios"}

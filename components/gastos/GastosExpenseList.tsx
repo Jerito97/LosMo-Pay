@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Avatar } from "@/components/ui/Avatar";
-import { Segmented } from "@/components/ui/Segmented";
+import { Jersey } from "@/components/gastos/Jersey";
+import { SearchField } from "@/components/ui/SearchField";
+import { Tabs } from "@/components/ui/Tabs";
+import { Close, Search } from "@/components/ui/icons";
 import { money } from "@/lib/format";
 
 type Filter = "todos" | "pendientes";
@@ -12,117 +14,111 @@ export interface ExpenseRow {
   id: string;
   description: string;
   amount: number;
-  payerId: string;
-  payerName: string;
-  sub: string;
+  payer: string;
   dateLabel: string;
   involved: boolean; // hay algo que cobrar o pagar entre vos y otra persona
   pending: number; // positivo: te falta cobrar, negativo: te falta pagar, 0: saldado
+  paid: number[]; // cuánto puso cada participante de su parte, de 0 a 1
 }
 
-function ExpenseStatus({ row }: { row: ExpenseRow }) {
-  if (!row.involved) return <span className="text-[11px] font-semibold text-faint">no te afecta</span>;
-  const base = "rounded-full px-2 py-1 text-[11px] font-semibold whitespace-nowrap";
-  if (row.pending === 0) return <span className={`${base} border border-line2 text-muted`}>Saldado</span>;
-  return row.pending < 0 ? (
-    <span className={`${base} bg-rose text-onrose`}>Debés {money(row.pending)}</span>
-  ) : (
-    <span className={`${base} bg-success text-onsuccess`}>Te deben {money(row.pending)}</span>
-  );
+function status(row: ExpenseRow) {
+  if (row.pending < 0) return { label: "Debés", amount: row.pending, color: "text-owe" };
+  if (row.pending > 0) return { label: "Te deben", amount: row.pending, color: "text-owed" };
+  return {
+    label: row.involved ? "Saldado" : "No te afecta",
+    amount: row.amount,
+    color: "text-muted",
+  };
 }
 
 export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
+  const [searching, setSearching] = useState(false);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<Filter>("todos");
 
   const q = search.trim().toLowerCase();
   const matches = rows
     .filter((r) => filter === "todos" || r.pending !== 0)
-    .filter((r) => !q || r.description.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
-
-  const dateOrder: string[] = [];
-  for (const r of matches) if (!dateOrder.includes(r.dateLabel)) dateOrder.push(r.dateLabel);
-  const groups = dateOrder.map((label) => {
-    const items = matches.filter((r) => r.dateLabel === label);
-    return { label, items, total: items.reduce((s, r) => s + r.amount, 0) };
-  });
+    .filter(
+      (r) => !q || r.description.toLowerCase().includes(q) || r.payer.toLowerCase().includes(q),
+    );
 
   return (
-    <div>
-      <div className="mt-6.5 flex items-baseline justify-between gap-2.5 px-1">
-        <span className="font-[family-name:var(--font-display)] text-[23px]">Todos los gastos</span>
-        <span className="text-[10px] font-bold tracking-[0.14em] text-faint uppercase">
-          {matches.length} {matches.length === 1 ? "gasto" : "gastos"}
-        </span>
-      </div>
-      <div className="mt-3 flex items-center gap-2.5 rounded-full border border-line bg-card px-4">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--faint)" strokeWidth="2" strokeLinecap="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" />
-        </svg>
-        <input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Buscar gasto o persona"
-          className="min-w-0 flex-1 bg-transparent py-3.5 text-[14.5px] font-medium text-ink outline-none"
+    <>
+      <header className="page-top px-5">
+        <div className="flex items-center justify-between">
+          <h1 className="headline text-[44px] leading-none">Gastos</h1>
+          <button
+            type="button"
+            aria-label={searching ? "Cerrar búsqueda" : "Buscar gasto o persona"}
+            onClick={() => {
+              setSearching((s) => !s);
+              setSearch("");
+            }}
+            className="-mr-2.5 grid h-11 w-11 cursor-pointer place-items-center"
+          >
+            {searching ? <Close size={24} /> : <Search size={24} />}
+          </button>
+        </div>
+        {searching && (
+          <div className="mt-3">
+            <SearchField
+              autoFocus
+              value={search}
+              onChange={setSearch}
+              placeholder="Buscar gasto o persona"
+            />
+          </div>
+        )}
+      </header>
+
+      <div className="mt-1.5 border-b border-line">
+        <Tabs
+          options={[
+            { value: "todos", label: "Todos" },
+            { value: "pendientes", label: "Pendientes" },
+          ]}
+          value={filter}
+          onChange={setFilter}
         />
       </div>
 
-      <Segmented
-        className="mt-3"
-        options={[
-          { value: "todos", label: "Todos" },
-          { value: "pendientes", label: "Pendientes" },
-        ]}
-        value={filter}
-        onChange={setFilter}
-      />
-
-      {groups.map((group) => (
-        <div key={group.label}>
-          <div className="mt-5 flex items-center gap-2.5 px-1">
-            <span className="text-[10px] font-bold tracking-[0.18em] text-accent uppercase">
-              {group.label}
-            </span>
-            <span className="h-px flex-1 bg-line" />
-            <span className="text-[11px] font-semibold text-faint">{money(group.total)}</span>
-          </div>
-          <div className="mt-2.5 flex flex-col gap-2.5">
-            {group.items.map((r) => (
-              <Link
-                key={r.id}
-                href={`/gastos/${r.id}`}
-                className={`flex items-center gap-3 rounded-2xl border border-line p-3.5 ${
-                  r.pending === 0
-                    ? "text-muted"
-                    : "bg-card shadow-[0_2px_8px_rgba(43,16,21,0.04)]"
-                }`}
-              >
-                <Avatar name={r.payerName} userId={r.payerId} size={38} />
+      <ul>
+        {matches.map((row) => {
+          const { label, amount, color } = status(row);
+          return (
+            <li key={row.id} className="border-b border-line">
+              <Link href={`/gastos/${row.id}`} className="flex items-center gap-3.5 px-5 py-4">
+                <Jersey paid={row.paid} />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[16px] font-semibold tracking-tight">
-                    {r.description}
+                  <span className="block text-[19px] leading-tight font-bold tracking-[-0.01em] break-words">
+                    {row.description}
                   </span>
-                  <span className="mt-0.5 block text-[12px] text-muted">{r.sub}</span>
+                  <span className="mt-0.5 block text-[15px] text-muted">
+                    {row.payer}, {row.dateLabel.toLowerCase()}
+                  </span>
                 </span>
-                <span className="flex flex-none flex-col items-end gap-1.5">
-                  <span className="text-[16.5px] font-semibold">{money(r.amount)}</span>
-                  <ExpenseStatus row={r} />
+                <span className={`flex-none text-right ${color}`}>
+                  <span className="block text-[15px] font-medium">{label}</span>
+                  <span className="block text-[20px] leading-tight font-bold tracking-[-0.01em]">
+                    {money(amount)}
+                  </span>
                 </span>
-                <span className="flex-none text-[15px] text-faint">›</span>
               </Link>
-            ))}
-          </div>
-        </div>
-      ))}
+            </li>
+          );
+        })}
+      </ul>
 
       {matches.length === 0 && (
-        <div className="px-1 py-6.5 text-[13px] text-muted">
+        <p className="px-5 py-7 text-[17px] text-muted">
           {q
-            ? "Sin gastos que coincidan con esa búsqueda."
-            : "No tenés gastos pendientes: estás al día con todos."}
-        </div>
+            ? "Ningún gasto coincide con esa búsqueda."
+            : filter === "pendientes"
+              ? "No tenés gastos pendientes: estás al día con todos."
+              : "Todavía no hay gastos. Tocá Cargar para sumar el primero."}
+        </p>
       )}
-    </div>
+    </>
   );
 }

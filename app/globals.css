@@ -1,49 +1,62 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Black&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @custom-variant dark (&:where([data-theme="oscuro"], [data-theme="oscuro"] *));
 
 :root,
 [data-theme] {
-  --desk: #efe7dd;
-  --paper: #f7f2ec;
-  --card: #fffdf9;
-  --ink: #2b1015;
-  --muted: #7d675c;
-  --faint: #6f574f;
-  --line: #e6dbd0;
-  --line2: #d2c3b6;
-  --wine: #4a0e1a;
-  --accent: #7f545c;
-  --onwine: #f7e9e4;
-  --onwine2: #e8c9c4;
-  --onwine3: #d9a9a4;
-  --rose: #a83243;
-  --rose2: #c94e5e;
-  --success: #2f7d52;
-  --onrose: #f7e9e4;
-  --onsuccess: #f3f9f5;
-  --knob: #c3b0a4;
-  --brand-ink: #4a0e1a;
+  --desk: #fbeef1;
+  --paper: #ffffff;
+  --card: #ffffff;
+  --ink: #3d000e;
+  --muted: #7a4a55;
+  --faint: #7a4a55;
+  --line: #f0d9de;
+  --line2: #d9b4bd;
+  --wine: #570115;
+  --wine2: #7d1029;
+  --accent: #7a4a55;
+  --onwine: #ffffff;
+  --onwine2: #f3c9d1;
+  --onwine3: #f3c9d1;
+  --rose: #b23853;
+  --rose2: #b23853;
+  --onrose: #ffffff;
+  --due: #efb3bf;
+  --due2: #f8d8de;
+  --ondue: #3d000e;
+  --off: #fdf3f5;
+  --owe: #7d1029;
+  --owed: #b23853;
+  --success: #1f6b43;
+  --onsuccess: #ffffff;
+  --knob: #d9b4bd;
+  --brand-ink: #570115;
 }
 
 [data-theme="oscuro"] {
-  --desk: #120709;
-  --paper: #170a0d;
-  --card: #241216;
-  --ink: #f4e9e4;
-  --muted: #bd9d96;
-  --faint: #c9aba5;
-  --line: #3b1d22;
-  --line2: #4e262d;
-  --wine: #5e1526;
-  --accent: #e2c8cd;
-  --rose: #c94e5e;
-  --rose2: #d9707c;
+  --desk: #0f0204;
+  --paper: #1b0509;
+  --card: #290a11;
+  --ink: #ffeef0;
+  --muted: #d3a5ae;
+  --faint: #d3a5ae;
+  --line: #4a1420;
+  --line2: #7a3344;
+  --wine: #7d1029;
+  --wine2: #9a2440;
+  --accent: #d3a5ae;
+  --rose: #c43f5c;
+  --rose2: #ff9fb0;
+  --due: #eeb0bc;
+  --due2: #f7d3da;
+  --off: #290a11;
+  --owe: #ff9fb0;
+  --owed: #f7d3da;
   --success: #7fd1a8;
   --onsuccess: #16281d;
-  --knob: #7d5c58;
-  --brand-ink: #f4e9e4;
+  --knob: #7a3344;
+  --brand-ink: #ffeef0;
 }
 
 /* "Sistema": mismos valores que oscuro, pero solo si el teléfono/navegador
@@ -51,22 +64,28 @@
    aplica nunca (el selector exige data-theme="sistema" exacto). */
 @media (prefers-color-scheme: dark) {
   [data-theme="sistema"] {
-    --desk: #120709;
-    --paper: #170a0d;
-    --card: #241216;
-    --ink: #f4e9e4;
-    --muted: #bd9d96;
-    --faint: #c9aba5;
-    --line: #3b1d22;
-    --line2: #4e262d;
-    --wine: #5e1526;
-    --accent: #e2c8cd;
-    --rose: #c94e5e;
-    --rose2: #d9707c;
+    --desk: #0f0204;
+    --paper: #1b0509;
+    --card: #290a11;
+    --ink: #ffeef0;
+    --muted: #d3a5ae;
+    --faint: #d3a5ae;
+    --line: #4a1420;
+    --line2: #7a3344;
+    --wine: #7d1029;
+    --wine2: #9a2440;
+    --accent: #d3a5ae;
+    --rose: #c43f5c;
+    --rose2: #ff9fb0;
+    --due: #eeb0bc;
+    --due2: #f7d3da;
+    --off: #290a11;
+    --owe: #ff9fb0;
+    --owed: #f7d3da;
     --success: #7fd1a8;
     --onsuccess: #16281d;
-    --knob: #7d5c58;
-    --brand-ink: #f4e9e4;
+    --knob: #7a3344;
+    --brand-ink: #ffeef0;
   }
 }
 
@@ -92,8 +111,25 @@
   --color-knob: var(--knob);
   --color-brand-ink: var(--brand-ink);
 
-  --font-display: "Archivo Black", "Archivo", system-ui, sans-serif;
-  --font-sans: "Archivo", system-ui, sans-serif;
+  --color-wine2: var(--wine2);
+  --color-due: var(--due);
+  --color-due2: var(--due2);
+  --color-ondue: var(--ondue);
+  --color-off: var(--off);
+  --color-owe: var(--owe);
+  --color-owed: var(--owed);
+
+  --font-sans: "Outfit", "Avenir Next", system-ui, sans-serif;
+}
+
+@utility headline {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* La app instalada en iPhone dibuja también debajo de la barra de estado. */
+@utility page-top {
+  padding-top: calc(16px + env(safe-area-inset-top));
 }
 
 @keyframes sIn {
@@ -132,4 +168,13 @@ button, input {
 button:focus-visible, a:focus-visible, input:focus-visible {
   outline: 2px solid var(--rose2);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

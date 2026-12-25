@@ -43,13 +43,13 @@ export default function ForgotPasswordPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-[26px] py-[22px]">
-          <h1 className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+          <h1 className="headline text-[27px] leading-tight">
             Recuperar contraseña
           </h1>
 
           {sent ? (
             <>
-              <p className="mt-3.5 text-[13.5px] text-muted">
+              <p className="mt-3.5 text-[15px] text-muted">
                 Si ese mail está registrado con contraseña, te mandamos un link para elegir una
                 nueva. Revisá tu bandeja (y spam).
               </p>
@@ -62,11 +62,11 @@ export default function ForgotPasswordPage() {
             </>
           ) : (
             <form onSubmit={handleSubmit}>
-              <p className="mt-1.5 text-[13px] text-muted">
+              <p className="mt-1.5 text-[15px] text-muted">
                 Te mandamos un link para elegir una contraseña nueva.
               </p>
               <label className="mt-6 block">
-                <span className="text-[13.5px] font-semibold">Tu mail</span>
+                <span className="text-[15px] font-semibold">Tu mail</span>
                 <input
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -78,7 +78,7 @@ export default function ForgotPasswordPage() {
                 />
               </label>
 
-              {error && <div className="mt-4 text-[13px] font-medium text-rose">{error}</div>}
+              {error && <div className="mt-4 text-[15px] font-medium text-owed">{error}</div>}
 
               <button
                 type="submit"
@@ -90,7 +90,7 @@ export default function ForgotPasswordPage() {
 
               <Link
                 href="/login"
-                className="mt-5 block text-center text-[12px] font-semibold text-accent"
+                className="mt-5 block text-center text-[14px] font-semibold text-accent"
               >
                 Volver a entrar
               </Link>

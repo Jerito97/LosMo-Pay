@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { getCurrentUser } from "@/lib/auth/session";
 import "./globals.css";
 
@@ -36,6 +36,11 @@ export const metadata: Metadata = {
     // estándar "mobile-web-app-capable" que emite appleWebApp por sí solo.
     "apple-mobile-web-app-capable": "yes",
   },
+};
+
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#570115",
 };
 
 export default async function RootLayout({

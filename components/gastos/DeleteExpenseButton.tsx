@@ -33,7 +33,7 @@ export function DeleteExpenseButton({ expenseId }: { expenseId: string }) {
   return (
     <div>
       {confirming && (
-        <div className="mt-1.5 mb-2.5 text-[13px] text-muted">
+        <div className="mt-1.5 mb-2.5 text-[15px] text-muted">
           Se borra para todos los que participan y cambia lo que se deben. No se puede deshacer.
         </div>
       )}
@@ -51,7 +51,7 @@ export function DeleteExpenseButton({ expenseId }: { expenseId: string }) {
           Cancelar
         </Button>
       )}
-      {error && <div className="mt-2 text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-2 text-[15px] font-medium text-owed">{error}</div>}
     </div>
   );
 }

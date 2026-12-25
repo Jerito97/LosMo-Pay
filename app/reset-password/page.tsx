@@ -40,7 +40,7 @@ function ResetPasswordForm() {
 
   if (!email || !token) {
     return (
-      <p className="mt-3.5 text-[13.5px] text-muted">
+      <p className="mt-3.5 text-[15px] text-muted">
         Este link no es válido. Pedí uno nuevo desde{" "}
         <Link href="/forgot-password" className="font-semibold text-accent">
           recuperar contraseña
@@ -53,7 +53,7 @@ function ResetPasswordForm() {
   if (done) {
     return (
       <>
-        <p className="mt-3.5 text-[13.5px] text-muted">Listo, tu contraseña ya se actualizó.</p>
+        <p className="mt-3.5 text-[15px] text-muted">Listo, tu contraseña ya se actualizó.</p>
         <button
           onClick={() => {
             router.push("/login");
@@ -68,9 +68,9 @@ function ResetPasswordForm() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <p className="mt-1.5 text-[13px] text-muted">Elegí tu nueva contraseña para {email}.</p>
+      <p className="mt-1.5 text-[15px] text-muted">Elegí tu nueva contraseña para {email}.</p>
       <label className="mt-6 block">
-        <span className="text-[13.5px] font-semibold">Contraseña nueva</span>
+        <span className="text-[15px] font-semibold">Contraseña nueva</span>
         <input
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -83,7 +83,7 @@ function ResetPasswordForm() {
         />
       </label>
 
-      {error && <div className="mt-4 text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="mt-4 text-[15px] font-medium text-owed">{error}</div>}
 
       <button
         type="submit"
@@ -113,7 +113,7 @@ export default function ResetPasswordPage() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-[26px] py-[22px]">
-          <h1 className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+          <h1 className="headline text-[27px] leading-tight">
             Nueva contraseña
           </h1>
           <Suspense fallback={null}>

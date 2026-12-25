@@ -2,9 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
-import { AliasCopyCard } from "@/components/personas/AliasCopyCard";
+import { CopyAliasButton } from "@/components/ui/CopyAliasButton";
 import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { settleStep } from "@/lib/actions/payments";
 import { money } from "@/lib/format";
@@ -13,19 +12,19 @@ interface StepView {
   stepKey: string;
   kind: "pay" | "collect" | "loop";
   amount: number;
-  other: { id: string; name: string; alias: string } | null;
+  other: { name: string; alias: string } | null;
   legs: Array<{ from: string; to: string; amount: number }>;
 }
 
 const copy = {
-  pay: { title: "Pagale a", action: "Ya pagué", confirm: "Sí, ya le pagué", done: "Pago registrado" },
-  collect: { title: "Te paga", action: "Marcar cobrado", confirm: "Sí, ya me pagó", done: "Cobro registrado" },
-  loop: { title: "", action: "Cancelar estas deudas", confirm: "Sí, cancelarlas", done: "Deudas canceladas" },
+  pay: { title: "Le pagás a", action: "Ya pagué", confirm: "Sí, ya le pagué", done: "Pago registrado" },
+  collect: { title: "Te paga", action: "Ya me pagó", confirm: "Sí, ya me pagó", done: "Cobro registrado" },
+  loop: { title: "Sin transferir nada", action: "Cancelar estas deudas", confirm: "Sí, cancelarlas", done: "Deudas canceladas" },
 };
 
 function Legs({ legs }: { legs: StepView["legs"] }) {
   return (
-    <ul className="flex flex-col gap-1 text-[13px] text-muted">
+    <ul className="flex flex-col gap-1 text-[15px] text-muted">
       {legs.map((leg) => (
         <li key={`${leg.from}-${leg.to}`} className="flex justify-between gap-3">
           <span className="min-w-0">
@@ -61,7 +60,7 @@ function ConfirmSheet({ stepKey, kind, amount, other, legs }: StepView) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="font-[family-name:var(--font-display)] text-[27px] leading-tight">
+      <div className="headline text-[27px] leading-tight">
         {kind === "pay"
           ? `Le pagaste ${money(amount)} a ${other?.name}`
           : kind === "collect"
@@ -69,10 +68,10 @@ function ConfirmSheet({ stepKey, kind, amount, other, legs }: StepView) {
             : "Cancelar deudas cruzadas"}
       </div>
       <div>
-        <div className="mb-2 text-[13.5px] font-semibold">Se descuentan estas deudas</div>
+        <div className="mb-2 text-[15px] font-semibold">Se descuentan estas deudas</div>
         <Legs legs={legs} />
       </div>
-      {error && <div className="text-[13px] font-medium text-rose">{error}</div>}
+      {error && <div className="text-[15px] font-medium text-owed">{error}</div>}
       <Button onClick={handleConfirm} disabled={pending}>
         {pending ? "Guardando…" : copy[kind].confirm}
       </Button>
@@ -83,39 +82,37 @@ function ConfirmSheet({ stepKey, kind, amount, other, legs }: StepView) {
   );
 }
 
-export function StepCard(step: StepView) {
+export function StepBand(step: StepView) {
   const { openSheet } = useSheet();
-  const { kind, amount, other, legs } = step;
+  const { kind, amount, other } = step;
 
   return (
-    <div className="rounded-2xl border border-line bg-card p-3.5 shadow-[0_2px_8px_rgba(43,16,21,0.04)]">
-      <div className="flex items-center gap-3">
-        {other && <Avatar name={other.name} userId={other.id} size={38} />}
-        <span className="min-w-0 flex-1 text-[16px] font-semibold tracking-tight">
-          {other ? `${copy[kind].title} ${other.name}` : "Se cancela sin transferir"}
+    <div className={`px-5 py-5.5 ${kind === "pay" ? "bg-wine text-onwine" : "bg-due text-ondue"}`}>
+      <div className="flex items-end justify-between gap-3">
+        <span className="min-w-0">
+          <span className="block text-[16px] font-medium">{copy[kind].title}</span>
+          <span className="headline block text-[30px] leading-[1.05] break-words">
+            {other ? other.name : "Se cancela solo"}
+          </span>
         </span>
-        <span className={`flex-none text-[18px] font-semibold ${kind === "pay" ? "text-rose" : ""}`}>
+        <span
+          className={`headline flex-none leading-none ${money(amount).length > 8 ? "text-[32px]" : "text-[42px]"}`}
+        >
           {money(amount)}
         </span>
       </div>
-
-      {legs.length > 1 && (
-        <div className="mt-3 border-t border-line pt-3">
-          <div className="mb-1.5 text-[13px] font-semibold">
-            {kind === "loop" ? "Se deben en ronda" : "Con eso se cancelan"}
-          </div>
-          <Legs legs={legs} />
-        </div>
-      )}
-
-      {kind === "pay" && other && <AliasCopyCard alias={other.alias} />}
-      <Button
-        variant={kind === "pay" ? "primary" : "secondary"}
-        className="mt-2.5 !py-3.5"
-        onClick={() => openSheet(<ConfirmSheet {...step} />)}
-      >
-        {copy[kind].action}
-      </Button>
+      <div className="mt-4.5 flex gap-2">
+        {kind === "pay" && other && <CopyAliasButton alias={other.alias} />}
+        <button
+          type="button"
+          onClick={() => openSheet(<ConfirmSheet {...step} />)}
+          className={`min-h-12 flex-1 cursor-pointer rounded-full text-[16px] font-bold ${
+            kind === "pay" ? "bg-white text-[#570115]" : "bg-[#570115] text-white"
+          }`}
+        >
+          {copy[kind].action}
+        </button>
+      </div>
     </div>
   );
 }

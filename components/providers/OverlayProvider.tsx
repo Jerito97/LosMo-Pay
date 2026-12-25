@@ -9,8 +9,13 @@ import {
   type ReactNode,
 } from "react";
 
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 interface ToastContextValue {
-  showToast: (message: string) => void;
+  showToast: (message: string, action?: ToastAction) => void;
 }
 
 interface SheetContextValue {
@@ -34,14 +39,14 @@ export function useSheet() {
 }
 
 export function OverlayProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; action?: ToastAction } | null>(null);
   const [sheet, setSheet] = useState<ReactNode | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = useCallback((message: string) => {
+  const showToast = useCallback((message: string, action?: ToastAction) => {
     if (timerRef.current) clearTimeout(timerRef.current);
-    setToast(message);
-    timerRef.current = setTimeout(() => setToast(null), 2300);
+    setToast({ message, action });
+    timerRef.current = setTimeout(() => setToast(null), action ? 7000 : 2300);
   }, []);
 
   const openSheet = useCallback((content: ReactNode) => {
@@ -109,8 +114,23 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
 
         {toast && (
           <div className="pointer-events-none fixed inset-x-0 bottom-[98px] z-50 flex justify-center">
-            <div className="mx-5 w-full max-w-[390px] rounded-xl bg-wine px-4 py-3.5 text-[13px] font-medium text-onwine shadow-[0_14px_30px_rgba(43,16,21,0.3)] [animation:upIn_.22s_ease-out]">
-              {toast}
+            <div
+              role="status"
+              className="mx-4 flex w-full max-w-[398px] items-center justify-between gap-3 rounded-[28px] bg-ink py-1.5 pr-2 pl-4.5 text-[16px] font-medium text-paper [animation:upIn_.22s_ease-out]"
+            >
+              <span className="py-2.5">{toast.message}</span>
+              {toast.action && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setToast(null);
+                    toast.action?.onClick();
+                  }}
+                  className="pointer-events-auto min-h-11 flex-none cursor-pointer px-3.5 font-bold underline"
+                >
+                  {toast.action.label}
+                </button>
+              )}
             </div>
           </div>
         )}

@@ -11,9 +11,9 @@ export function ExpenseMenuButton({ children }: { children: ReactNode }) {
       type="button"
       aria-label="Más opciones"
       onClick={() => openSheet(<div className="flex flex-col gap-2.5">{children}</div>)}
-      className="-my-2.5 flex h-11 w-11 flex-none cursor-pointer items-center justify-center rounded-full border border-line bg-card text-ink"
+      className="-mr-2.5 grid h-11 w-11 flex-none cursor-pointer place-items-center"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
         <circle cx="5" cy="12" r="1.9" />
         <circle cx="12" cy="12" r="1.9" />
         <circle cx="19" cy="12" r="1.9" />
