@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
@@ -10,6 +11,7 @@ import {
   shareOf,
   type LedgerRow,
 } from "@/lib/balances";
+import { fitSize } from "@/lib/fit";
 import { dateInSentence, isZeroMoney, money, timeAgo } from "@/lib/format";
 import { BackLink } from "@/components/ui/BackLink";
 import { CopyAliasButton } from "@/components/ui/CopyAliasButton";
@@ -73,7 +75,7 @@ export default async function GastoDetailPage({
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="page-top flex items-center justify-between gap-2 px-5">
+      <div className="page-top flex items-center justify-between gap-2 bg-hero px-5 text-onhero">
         <BackLink href="/gastos">Gastos</BackLink>
         <div className="flex items-center gap-0.5">
           <ShareExpenseButton
@@ -106,69 +108,68 @@ export default async function GastoDetailPage({
         </div>
       </div>
 
-      <div className="px-5 pt-3.5 pb-5">
-        <h1 className="headline text-[40px] leading-[1.02] break-words">{expense.description}</h1>
-        <p className="mt-1.5 text-[16px] leading-snug break-words text-muted">
+      <div className="bg-hero px-5 pt-4 pb-5 text-onhero">
+        <h1 className="headline leading-[0.88] break-words" style={{ fontSize: fitSize(expense.description, 345, 60, 34) }}>{expense.description}</h1>
+        <p className="mt-2 text-[17px] leading-snug break-words text-onhero2">
           {iAmPayer ? "Pusiste" : `${nameOf(expense.payerId)} puso`} {money(expense.amount)}{" "}
           {dateInSentence(expense.expenseDate)}. Son {money(share)} cada uno.
         </p>
         {expense.updatedAt && (
-          <p className="mt-1 text-[15px] text-muted">
+          <p className="mt-1 text-[15px] text-onhero2">
             Editado por {expense.updatedBy === me.id ? "vos" : nameOf(expense.updatedBy ?? "")}{" "}
             {timeAgo(new Date(expense.updatedAt))}.
           </p>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-[3px]">
-        <div className="flex min-h-[72px] shrink-0 grow basis-auto items-center justify-between gap-3 bg-wine px-5 py-3 text-onwine">
-          <BandName name={iAmPayer ? "Vos" : nameOf(expense.payerId)}>
-            {iAmPayer ? "Pusiste el total" : "Puso el total"}
-          </BandName>
-          <span className="flex-none text-[20px] font-bold">{money(expense.amount)}</span>
-        </div>
+      <ViewTransition name={`gasto-${expense.id}`} share="unfold" default="none">
+        <div className="flex flex-1 flex-col gap-[3px]">
+          <div className="flex min-h-[72px] knit shrink-0 grow basis-auto items-center justify-between gap-3 bg-wine px-5 py-3 text-onwine">
+            <BandName name={iAmPayer ? "Vos" : nameOf(expense.payerId)}>
+              {iAmPayer ? "Pusiste el total" : "Puso el total"}
+            </BandName>
+            <span className="headline flex-none text-[32px] leading-none">{money(expense.amount)}</span>
+          </div>
 
-        {others.map((userId) => {
-          const left = shareLeft(expense, userId, balance);
-          const done = left === 0;
-          const owedToMe = iAmPayer ? balance(me.id, userId) : 0;
-          const filled = ((share - left) / share) * 100;
-          const missing = `${userId === me.id ? "Te" : "Le"} ${left === 1 ? "falta" : "faltan"} ${money(left)}${
-            left < share ? ` de ${money(share)}` : ""
-          }`;
-          return (
-            <div
-              key={userId}
-              className={`flex min-h-[72px] shrink-0 grow basis-auto items-center justify-between gap-3 px-5 py-3 ${
-                done ? "bg-wine text-onwine" : "text-ondue"
-              }`}
-              style={
-                done
-                  ? undefined
-                  : {
-                      background: `linear-gradient(to right, var(--due) ${filled}%, var(--due2) ${filled}%)`,
-                    }
-              }
-            >
-              <BandName name={userId === me.id ? "Vos" : nameOf(userId)}>
-                {!done
-                  ? missing
-                  : owedToMe < 0 && !isZeroMoney(owedToMe)
-                    ? `En total le debés vos ${money(owedToMe)}`
-                    : "Saldado"}
-              </BandName>
-              {!done && iAmPayer && (
-                <QuickSettleButton
-                  personId={userId}
-                  personName={nameOf(userId)}
-                  amount={left}
-                  expectedNet={owedToMe}
+          {others.map((userId) => {
+            const left = shareLeft(expense, userId, balance);
+            const done = left === 0;
+            const owedToMe = iAmPayer ? balance(me.id, userId) : 0;
+            const missing = `${userId === me.id ? "Te" : "Le"} ${left === 1 ? "falta" : "faltan"} ${money(left)}${
+              left < share ? ` de ${money(share)}` : ""
+            }`;
+            return (
+              <div
+                key={userId}
+                className={`relative flex min-h-[76px] shrink-0 grow basis-auto items-center justify-between gap-3 bg-due2 px-5 py-3 transition-colors duration-500 ${
+                  done ? "text-onwine" : "text-ondue"
+                }`}
+              >
+                <span
+                  aria-hidden
+                  className={`fill knit absolute inset-0 ${done ? "bg-wine" : "bg-due"}`}
+                  style={{ scale: `${(share - left) / share} 1` }}
                 />
-              )}
-            </div>
-          );
-        })}
-      </div>
+                <BandName name={userId === me.id ? "Vos" : nameOf(userId)}>
+                  {!done
+                    ? missing
+                    : owedToMe < 0 && !isZeroMoney(owedToMe)
+                      ? `En total le debés vos ${money(owedToMe)}`
+                      : "Saldado"}
+                </BandName>
+                {!done && iAmPayer && (
+                  <QuickSettleButton
+                    personId={userId}
+                    personName={nameOf(userId)}
+                    amount={left}
+                    expectedNet={owedToMe}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </ViewTransition>
 
       <div className="px-5 pt-5 pb-[max(28px,env(safe-area-inset-bottom))]">
         {iAmPayer && (
@@ -242,11 +243,11 @@ function rowLabel(row: LedgerRow): string {
 
 function BandName({ name, children }: { name: string; children: React.ReactNode }) {
   return (
-    <span className="min-w-0">
-      <span className="block text-[24px] leading-[1.1] font-bold tracking-[-0.01em] break-words">
+    <span className="relative min-w-0">
+      <span className="headline block leading-[0.9] break-words" style={{ fontSize: fitSize(name, 190, 36, 22) }}>
         {name}
       </span>
-      <span className="mt-0.5 block text-[16px] font-medium">{children}</span>
+      <span className="mt-1 block text-[16px] font-medium">{children}</span>
     </span>
   );
 }
@@ -263,8 +264,8 @@ function Line({ label, children }: { label: string; children: React.ReactNode })
 function Total({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="min-w-0 text-[18px] font-bold break-words">{label}</span>
-      <span className="headline text-[36px] leading-none whitespace-nowrap">{children}</span>
+      <span className="min-w-0 text-[19px] font-bold break-words">{label}</span>
+      <span className="headline text-[52px] leading-[0.88] whitespace-nowrap">{children}</span>
     </div>
   );
 }

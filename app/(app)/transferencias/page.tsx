@@ -31,10 +31,10 @@ export default async function TransferenciasPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="page-top px-5">
+      <div className="page-top bg-hero px-5 text-onhero">
         <BackLink href="/inicio">Inicio</BackLink>
       </div>
-      <h1 className="headline px-5 pt-3 pb-5 text-[34px] leading-[1.05]">
+      <h1 className="headline -mb-px bg-hero px-5 pt-3 pb-5 text-[46px] leading-[0.88] text-onhero">
         {plan.steps.length === 0
           ? "Están todos a mano"
           : mine.length === 1 && mine[0].from

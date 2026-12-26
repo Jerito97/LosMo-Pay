@@ -1,6 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { Big_Shoulders, Outfit } from "next/font/google";
 import { getCurrentUser } from "@/lib/auth/session";
 import "./globals.css";
+
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+const shoulders = Big_Shoulders({
+  subsets: ["latin"],
+  variable: "--font-shoulders",
+  adjustFontFallback: false,
+});
 
 // VERCEL_PROJECT_PRODUCTION_URL la pone Vercel solo (sin configurar nada):
 // hace falta una URL absoluta para que WhatsApp/redes puedan ir a buscar la
@@ -40,7 +48,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#570115",
+  themeColor: "#2a0009",
 };
 
 export default async function RootLayout({
@@ -52,7 +60,7 @@ export default async function RootLayout({
   const theme = user?.themePref ?? "claro";
 
   return (
-    <html lang="es" data-theme={theme}>
+    <html lang="es" data-theme={theme} className={`${outfit.variable} ${shoulders.variable}`}>
       <body>{children}</body>
     </html>
   );

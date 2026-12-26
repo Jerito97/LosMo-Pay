@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, ViewTransition } from "react";
 import { Jersey } from "@/components/gastos/Jersey";
 import { SearchField } from "@/components/ui/SearchField";
 import { Tabs } from "@/components/ui/Tabs";
 import { Close, Search } from "@/components/ui/icons";
+import { fitSize } from "@/lib/fit";
 import { money } from "@/lib/format";
 
 type Filter = "todos" | "pendientes";
@@ -45,9 +46,9 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
 
   return (
     <>
-      <header className="page-top px-5">
+      <header className="page-top bg-hero px-5 pb-1.5 text-onhero">
         <div className="flex items-center justify-between">
-          <h1 className="headline text-[44px] leading-none">Gastos</h1>
+          <h1 className="headline text-[58px] leading-[0.92]">Gastos</h1>
           <button
             type="button"
             aria-label={searching ? "Cerrar búsqueda" : "Buscar gasto o persona"}
@@ -72,7 +73,7 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
         )}
       </header>
 
-      <div className="mt-1.5 border-b border-line">
+      <div className="bg-hero text-onhero">
         <Tabs
           options={[
             { value: "todos", label: "Todos" },
@@ -88,10 +89,21 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
           const { label, amount, color } = status(row);
           return (
             <li key={row.id} className="border-b border-line">
-              <Link href={`/gastos/${row.id}`} className="flex items-center gap-3.5 px-5 py-4">
-                <Jersey paid={row.paid} />
+              <Link
+                href={`/gastos/${row.id}`}
+                transitionTypes={["nav-forward"]}
+                className="flex items-center gap-3.5 px-5 py-3.5"
+              >
+                <ViewTransition name={`gasto-${row.id}`} share="unfold" default="none">
+                  <span className="flex-none">
+                    <Jersey paid={row.paid} />
+                  </span>
+                </ViewTransition>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[19px] leading-tight font-bold tracking-[-0.01em] break-words">
+                  <span
+                    className="headline block leading-[0.95] break-words"
+                    style={{ fontSize: fitSize(row.description, 165, 27) }}
+                  >
                     {row.description}
                   </span>
                   <span className="mt-0.5 block text-[15px] text-muted">
@@ -100,7 +112,7 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
                 </span>
                 <span className={`flex-none text-right ${color}`}>
                   <span className="block text-[15px] font-medium">{label}</span>
-                  <span className="block text-[20px] leading-tight font-bold tracking-[-0.01em]">
+                  <span className="headline block text-[29px] leading-[0.95]">
                     {money(amount)}
                   </span>
                 </span>

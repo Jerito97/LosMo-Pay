@@ -18,7 +18,7 @@ export function Tabs<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={`min-h-11 cursor-pointer border-b-[3px] text-[17px] font-semibold ${
-              active ? "border-rose text-ink" : "border-transparent text-muted"
+              active ? "border-[#ff7d95]" : "border-transparent text-onhero2"
             }`}
           >
             {option.label}

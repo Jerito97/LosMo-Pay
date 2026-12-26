@@ -5,7 +5,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
     <>
       <div
         className="flex flex-1 flex-col"
-        style={{ paddingBottom: "calc(59px + max(14px, env(safe-area-inset-bottom)))" }}
+        style={{ paddingBottom: "calc(58px + max(14px, env(safe-area-inset-bottom)))" }}
       >
         {children}
       </div>

@@ -24,7 +24,7 @@ export function QuickSettleButton({
       onClick={() =>
         settle({ counterpartyId: personId, name: personName, direction, amount, expectedNet })
       }
-      className="min-h-12 flex-none cursor-pointer rounded-full bg-wine px-5 text-[16px] font-bold text-onwine disabled:opacity-60"
+      className="relative min-h-12 flex-none cursor-pointer rounded-full bg-wine px-5 text-[16px] font-bold text-onwine disabled:opacity-60"
     >
       {pending ? "Guardando…" : direction === "pay" ? "Ya pagué" : "Ya me pagó"}
     </button>

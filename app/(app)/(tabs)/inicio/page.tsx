@@ -3,10 +3,11 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { computeBalances, netTotal } from "@/lib/balances";
 import { ageTurning, daysUntilNextBirthday } from "@/lib/dates";
-import { balanceFontSizeClass, isZeroMoney, money } from "@/lib/format";
+import { isZeroMoney, money } from "@/lib/format";
 import { peopleIn, simplifyDebts } from "@/lib/simplify";
 import { InicioHeaderActions } from "@/components/inicio/InicioHeaderActions";
 import { DebtBands } from "@/components/inicio/DebtBands";
+import { RollingMoney } from "@/components/motion/RollingMoney";
 import { ArrowRight } from "@/components/ui/icons";
 
 export default async function InicioPage() {
@@ -19,7 +20,6 @@ export default async function InicioPage() {
 
   const balance = computeBalances(me.id, expenses, payments);
   const net = netTotal(balance);
-  const netLabel = money(net);
 
   const debts = users
     .map((u) => ({ id: u.id, name: u.username, alias: u.alias, amount: balance[u.id] ?? 0 }))
@@ -39,7 +39,7 @@ export default async function InicioPage() {
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3 page-top px-5">
+      <header className="page-top flex items-center justify-between gap-3 bg-hero px-5 text-onhero">
         <span className="min-w-0 truncate text-[17px] font-semibold">Hola, {me.username}</span>
         <InicioHeaderActions
           meId={me.id}
@@ -49,12 +49,12 @@ export default async function InicioPage() {
         />
       </header>
 
-      <div className="px-5 pt-1.5 pb-4.5">
-        <div className="text-[17px] font-medium text-muted">
+      <div className="bg-hero -mb-px px-5 pt-1.5 pb-3 text-onhero">
+        <div className="text-[18px] font-medium text-onhero2">
           {isZeroMoney(net) ? "Tu saldo" : net < 0 ? "En total debés" : "En total te deben"}
         </div>
-        <h1 className={`headline leading-none whitespace-nowrap ${balanceFontSizeClass(netLabel)}`}>
-          {netLabel}
+        <h1 className="headline mt-2.5">
+          <RollingMoney amount={net} />
         </h1>
       </div>
 
@@ -82,7 +82,8 @@ export default async function InicioPage() {
       {(showPlan || waitingOnOthers) && (
         <Link
           href="/transferencias"
-          className="flex min-h-16 items-center justify-between gap-3.5 px-5 py-3 text-[16px] leading-[1.3]"
+          transitionTypes={["nav-forward"]}
+          className="flex min-h-14 items-center justify-between gap-3.5 px-5 py-2.5 text-[16px] leading-[1.3]"
         >
           <span>
             {waitingOnOthers ? (

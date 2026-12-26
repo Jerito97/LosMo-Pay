@@ -2,7 +2,9 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { computeBalances } from "@/lib/balances";
 import { ageTurning, daysUntilNextBirthday, nowInArgentina } from "@/lib/dates";
+import { fitSize } from "@/lib/fit";
 import { formatBirthdayFull } from "@/lib/format";
+import { Avatar } from "@/components/ui/Avatar";
 import { GrupoClient } from "@/components/grupo/GrupoClient";
 
 function whenLabel(days: number, birthday: string): string {
@@ -50,24 +52,27 @@ export default async function GrupoPage({
 
   return (
     <>
-      <header className="page-top px-5 pb-4.5">
-        <h1 className="headline text-[44px] leading-none">Grupo</h1>
+      <header className="page-top -mb-px bg-hero px-5 pb-4 text-onhero">
+        <h1 className="headline text-[58px] leading-[0.92]">Grupo</h1>
       </header>
 
       {next.map((p) => (
         <div
           key={p.id}
-          className="flex items-center justify-between gap-3.5 bg-rose px-5 py-5 text-onrose"
+          className="flex items-center justify-between gap-3.5 knit paint bg-rose px-5 py-4 text-onrose"
         >
           <span className="min-w-0">
             <span className="block text-[17px] font-medium">{whenLabel(p.days, p.birthday)}</span>
-            <span className="headline block text-[38px] leading-[1.02] break-words">
+            <span
+              className="headline block leading-[0.92] break-words"
+              style={{ fontSize: fitSize(p.name, 210, 50, 26) }}
+            >
               {p.isMe ? `${p.name} (vos)` : p.name}
             </span>
           </span>
-          <span className="flex-none text-right">
-            <span className="headline block text-[52px] leading-[0.95]">{p.age}</span>
-            <span className="block text-[17px] font-medium">años</span>
+          <span className="-my-2 flex-none">
+            <span className="sr-only">{p.age} años</span>
+            <Avatar userId={p.id} size={124} number={p.age} />
           </span>
         </div>
       ))}

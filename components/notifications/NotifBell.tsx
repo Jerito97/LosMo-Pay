@@ -10,7 +10,7 @@ export function NotifBell() {
       type="button"
       onClick={openDrawer}
       aria-label={unreadCount ? `Avisos, ${unreadCount} sin leer` : "Avisos"}
-      className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink"
+      className="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-onhero"
     >
       <svg
         width="24"
@@ -26,7 +26,7 @@ export function NotifBell() {
       </svg>
       {unreadCount > 0 && (
         <span
-          className="absolute top-0 right-0 flex h-[21px] min-w-[21px] items-center justify-center rounded-full border-2 border-paper bg-rose px-1 text-[12px] font-bold text-onrose"
+          className="absolute top-0 right-0 flex h-[21px] min-w-[21px] items-center justify-center rounded-full border-2 border-hero bg-rose px-1 text-[12px] font-bold text-onrose"
         >
           {unreadCount}
         </span>

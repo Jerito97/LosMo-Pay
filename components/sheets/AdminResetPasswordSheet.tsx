@@ -43,7 +43,7 @@ export function AdminResetPasswordSheet({
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <div className="headline text-[27px] leading-tight">
+        <div className="headline text-[36px] leading-[0.92]">
           Cambiar contraseña
         </div>
         <div className="mt-1.5 text-[14px] text-muted">

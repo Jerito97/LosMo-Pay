@@ -7,6 +7,7 @@ import { Close } from "@/components/ui/icons";
 import { useToast } from "@/components/providers/OverlayProvider";
 import { createExpense } from "@/lib/actions/expenses";
 import { formatAmountInput, parseAmountInput } from "@/lib/amountInput";
+import { fitSize } from "@/lib/fit";
 import { money } from "@/lib/format";
 
 const SEARCH_FROM = 8;
@@ -80,7 +81,7 @@ export function CargarGastoForm({
         handleSubmit();
       }}
     >
-      <header className="page-top flex items-center justify-between px-5">
+      <header className="page-top flex items-center justify-between bg-hero px-5 text-onhero">
         <h1 className="text-[20px] font-bold">Cargar gasto</h1>
         <button
           type="button"
@@ -92,14 +93,15 @@ export function CargarGastoForm({
         </button>
       </header>
 
-      <div className="px-5 pt-1">
-        <label htmlFor="monto" className="text-[16px] font-medium text-muted">
+      <div className="bg-hero px-5 pt-1 pb-4 text-onhero">
+        <label htmlFor="monto" className="text-[16px] font-medium text-onhero2">
           ¿Cuánto fue?
         </label>
         <div
-          className={`headline flex items-baseline leading-[1.05] ${amount.length > 9 ? "text-[46px]" : "text-[60px]"}`}
+          className="headline mt-1 flex items-baseline leading-[0.86]"
+          style={{ fontSize: fitSize(`$${amount || "0"}`, 335, 104) }}
         >
-          <span aria-hidden className={amount ? "" : "text-knob"}>
+          <span aria-hidden className={amount ? "" : "text-onhero/35"}>
             $
           </span>
           <input
@@ -112,12 +114,14 @@ export function CargarGastoForm({
             inputMode="decimal"
             autoComplete="off"
             placeholder="0"
-            className="w-full min-w-0 bg-transparent outline-none placeholder:text-knob"
-            style={{ letterSpacing: "inherit" }}
+            className="w-full min-w-0 bg-transparent outline-none placeholder:text-onhero/35"
+            style={{ font: "inherit", letterSpacing: "inherit" }}
           />
         </div>
+      </div>
 
-        <label htmlFor="que" className="mt-3 block text-[16px] font-medium text-muted">
+      <div className="px-5 pt-4">
+        <label htmlFor="que" className="block text-[16px] font-medium text-muted">
           ¿Qué fue?
         </label>
         <input
@@ -189,14 +193,24 @@ export function CargarGastoForm({
               data-testid="participant-option"
               data-username={u.username}
               onClick={() => toggle(u.id)}
-              className={`flex min-h-13 w-full shrink-0 grow basis-auto cursor-pointer items-center justify-between gap-3 px-5 py-2 text-left ${
-                on ? "bg-due text-ondue" : "bg-off text-muted"
+              className={`relative flex min-h-14 w-full shrink-0 grow basis-auto cursor-pointer items-center justify-between gap-3 bg-off px-5 py-2 text-left transition-colors duration-200 ${
+                on ? "text-ondue" : "text-muted"
               }`}
             >
-              <span className="min-w-0 text-[20px] leading-tight font-bold break-words">
+              <span
+                aria-hidden
+                className="fill knit absolute inset-0 bg-due [transition-delay:0s] [transition-duration:0.3s]"
+                style={{ scale: on ? "1 1" : "0 1" }}
+              />
+              <span
+                className="headline relative min-w-0 leading-[0.92] break-words"
+                style={{ fontSize: fitSize(nameOf(u), 210, 30) }}
+              >
                 {nameOf(u)}
               </span>
-              <span className="flex-none text-[17px] font-semibold">
+              <span
+                className={`relative flex-none ${on && amountNumber > 0 ? "headline text-[30px] leading-[0.92]" : "text-[16px] font-medium"}`}
+              >
                 {!on ? "No participa" : amountNumber > 0 ? money(each) : "Participa"}
               </span>
             </button>

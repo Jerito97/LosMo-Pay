@@ -17,13 +17,6 @@ export function isZeroMoney(amount: number): boolean {
   return Math.round(Math.abs(amount)) === 0;
 }
 
-/** Achica el saldo grande de Inicio para que los montos largos entren en una línea. */
-export function balanceFontSizeClass(formatted: string): string {
-  if (formatted.length <= 8) return "text-[60px]";
-  if (formatted.length <= 10) return "text-[50px]";
-  return "text-[40px]";
-}
-
 export function initials(name: string): string {
   return name
     .trim()

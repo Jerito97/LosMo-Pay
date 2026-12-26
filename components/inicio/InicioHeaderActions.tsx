@@ -3,7 +3,7 @@
 import { NotifBell } from "@/components/notifications/NotifBell";
 import { PerfilSheet } from "@/components/sheets/PerfilSheet";
 import { useSheet } from "@/components/providers/OverlayProvider";
-import { initials } from "@/lib/format";
+import { Avatar } from "@/components/ui/Avatar";
 
 export function InicioHeaderActions({
   meId,
@@ -34,9 +34,9 @@ export function InicioHeaderActions({
             />,
           )
         }
-        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-wine text-[15px] font-bold text-onwine"
+        className="-mr-1 grid h-11 w-11 cursor-pointer place-items-center rounded-full"
       >
-        {initials(username)}
+        <Avatar userId={meId} size={40} />
       </button>
     </div>
   );

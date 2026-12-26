@@ -31,7 +31,7 @@ export function NotifDrawer() {
         >
           <div className="flex flex-none items-start justify-between gap-2.5 bg-wine px-[18px] pt-[calc(24px+env(safe-area-inset-top))] pb-[18px] text-onwine">
             <span>
-              <span className="block headline text-[26px] leading-none">
+              <span className="block headline text-[34px] leading-[0.92]">
                 Avisos
               </span>
               <span className="mt-1 block text-[14px] font-semibold text-onwine3">

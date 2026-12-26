@@ -3,7 +3,9 @@ import { requireCurrentUser } from "@/lib/auth/session";
 import { getAllUsers, getExpensesWithParticipants, getPayments } from "@/lib/data/queries";
 import { ledgerBetween } from "@/lib/balances";
 import { daysUntilNextBirthday } from "@/lib/dates";
+import { fitSize } from "@/lib/fit";
 import { formatBirthdayFull, money } from "@/lib/format";
+import { Avatar } from "@/components/ui/Avatar";
 import { BackLink } from "@/components/ui/BackLink";
 import { AliasCopyCard } from "@/components/personas/AliasCopyCard";
 import { PersonaCta } from "@/components/personas/PersonaCta";
@@ -35,17 +37,21 @@ export default async function PersonaDetailPage({
 
   return (
     <div className="px-5 pb-8">
-      <div className="page-top">
-        <BackLink href="/personas">Grupo</BackLink>
-      </div>
-
-      <div className="-mx-5 mt-3 bg-wine px-5 py-5.5 text-onwine">
-        <h1 className="headline text-[38px] leading-[1.05] break-words">{person.username}</h1>
-        {person.fullName && <p className="mt-1 text-[17px]">{person.fullName}</p>}
-        <p className="mt-1 text-[16px] text-onwine2">
-          Cumple el {formatBirthdayFull(person.birthday)},{" "}
-          {days === 0 ? "¡hoy!" : days === 1 ? "mañana" : `en ${days} días`}
-        </p>
+      <div className="-mx-5 bg-hero px-5 pb-5 text-onhero">
+        <div className="page-top">
+          <BackLink href="/personas">Grupo</BackLink>
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="headline leading-[0.88] break-words" style={{ fontSize: fitSize(person.username, 225, 60, 28) }}>{person.username}</h1>
+            {person.fullName && <p className="mt-2 text-[17px]">{person.fullName}</p>}
+            <p className="mt-2 text-[16px] leading-snug text-onhero2">
+              Cumple el {formatBirthdayFull(person.birthday)},{" "}
+              {days === 0 ? "¡hoy!" : days === 1 ? "mañana" : `en ${days} días`}
+            </p>
+          </div>
+          <Avatar userId={person.id} size={112} />
+        </div>
       </div>
 
       <div className="mt-5 px-1 text-[14px] font-medium text-accent">
@@ -68,7 +74,7 @@ export default async function PersonaDetailPage({
       {person.id !== me.id && (
         <>
           <div className="mt-6 flex items-baseline justify-between gap-2.5 px-1">
-            <span className="headline text-[23px]">Entre ustedes</span>
+            <span className="headline text-[30px]">Entre ustedes</span>
             <span className="text-[18px] font-semibold" style={{ color }}>
               {amount === 0 ? "A mano" : `${amount > 0 ? "Te debe" : "Le debés"} ${money(amount)}`}
             </span>

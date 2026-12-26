@@ -1,5 +1,6 @@
 "use client";
 
+import { Hoops } from "@/components/ui/Hoops";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
@@ -30,7 +31,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="flex min-h-dvh justify-center bg-desk">
       <div className="flex min-h-dvh w-full max-w-[430px] flex-col bg-paper text-ink">
-        <div className="flex-none bg-wine px-[26px] pt-[62px] pb-[26px] text-onwine">
+        <div className="flex-none bg-hero px-[26px] pt-[calc(28px+env(safe-area-inset-top))] pb-[26px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/logo-losmo-pay.png"
@@ -39,11 +40,11 @@ export default function ForgotPasswordPage() {
             height={88}
             className="block rounded-2xl"
           />
-          <div className="mt-3.5 h-px bg-[rgba(247,233,228,0.32)]" />
         </div>
+        <Hoops />
 
         <div className="flex-1 overflow-y-auto px-[26px] py-[22px]">
-          <h1 className="headline text-[27px] leading-tight">
+          <h1 className="headline text-[36px] leading-[0.92]">
             Recuperar contraseña
           </h1>
 
@@ -55,7 +56,7 @@ export default function ForgotPasswordPage() {
               </p>
               <Link
                 href="/login"
-                className="mt-6 block w-full cursor-pointer rounded-2xl bg-wine px-4 py-[17px] text-center text-[15px] font-semibold text-onwine"
+                className="mt-6 block w-full cursor-pointer rounded-full bg-wine px-4 py-[17px] text-center text-[15px] font-semibold text-onwine"
               >
                 Volver a entrar
               </Link>
@@ -83,7 +84,7 @@ export default function ForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="mt-6 w-full cursor-pointer rounded-2xl bg-wine px-4 py-[17px] text-[15px] font-semibold text-onwine disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 w-full cursor-pointer rounded-full bg-wine px-4 py-[17px] text-[17px] font-semibold text-onwine disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? "Enviando…" : "Mandarme el link"}
               </button>

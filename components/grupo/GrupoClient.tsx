@@ -6,6 +6,7 @@ import { BirthdayCalendar } from "@/components/grupo/BirthdayCalendar";
 import { Avatar } from "@/components/ui/Avatar";
 import { SearchField } from "@/components/ui/SearchField";
 import { Tabs } from "@/components/ui/Tabs";
+import { fitSize } from "@/lib/fit";
 import { isZeroMoney, money } from "@/lib/format";
 
 const SEARCH_FROM = 8;
@@ -51,7 +52,9 @@ function Status({ person, view }: { person: GrupoPerson; view: GrupoView }) {
   return (
     <span className={`flex-none text-right ${color}`}>
       {label && <span className="block text-[15px] font-medium">{label}</span>}
-      <span className={`block text-[19px] leading-tight ${settled && view !== "cumples" ? "font-medium" : "font-bold"}`}>
+      <span className={
+          settled && view !== "cumples" ? "block text-[17px] font-medium" : "headline block text-[27px] leading-[0.95]"
+        }>
         {value}
       </span>
     </span>
@@ -81,7 +84,7 @@ export function GrupoClient({
 
   return (
     <>
-      <div className="border-b border-line pt-2">
+      <div className="bg-hero pt-1 text-onhero">
         <Tabs
           options={[
             { value: "todos", label: "Todos" },
@@ -115,10 +118,13 @@ export function GrupoClient({
       <ul>
         {shown.map((p) => (
           <li key={p.id} className="border-b border-line">
-            <Link href={`/personas/${p.id}`} className="flex items-center gap-3.5 px-5 py-3.5">
-              <Avatar name={p.name} userId={p.id} size={48} />
+            <Link href={`/personas/${p.id}`} transitionTypes={["nav-forward"]} className="flex items-center gap-3.5 px-5 py-3.5">
+              <Avatar userId={p.id} size={54} />
               <span className="min-w-0 flex-1">
-                <span className="block text-[19px] leading-tight font-bold tracking-[-0.01em] break-words">
+                <span
+                  className="headline block leading-[0.95] break-words"
+                  style={{ fontSize: fitSize(p.name, 170, 27) }}
+                >
                   {p.isMe ? `${p.name} (vos)` : p.name}
                 </span>
                 <span className="block text-[15px] text-muted">{p.birthday}</span>

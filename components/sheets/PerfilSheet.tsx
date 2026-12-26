@@ -34,7 +34,7 @@ export function PerfilSheet({
 
   return (
     <div className="flex flex-col pb-1">
-      <div className="headline text-[27px] leading-tight">
+      <div className="headline text-[36px] leading-[0.92]">
         {username}
       </div>
       <div className="mt-1.5 text-[14px] text-muted">

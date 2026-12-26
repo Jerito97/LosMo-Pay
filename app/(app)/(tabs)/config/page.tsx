@@ -1,5 +1,6 @@
 import { requireCurrentUser } from "@/lib/auth/session";
-import { formatBirthdayFull, initials } from "@/lib/format";
+import { Avatar } from "@/components/ui/Avatar";
+import { formatBirthdayFull } from "@/lib/format";
 import { ConfigToggles } from "@/components/config/ConfigToggles";
 import { PushOptIn } from "@/components/push/PushOptIn";
 import { LogoutButton } from "@/components/config/LogoutButton";
@@ -10,21 +11,18 @@ export default async function ConfigPage() {
   const theme = me.themePref as "claro" | "oscuro" | "sistema";
 
   return (
-    <div className="page-top px-5 pb-8">
-      <h1 className="headline text-[44px] leading-none">
-        Ajustes
-      </h1>
-
-      <div className="mt-4.5 flex items-center gap-3.5 rounded-[20px] bg-wine p-4.5 text-onwine">
-        <span className="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-onwine text-[16px] font-bold text-wine">
-          {initials(me.username)}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[18px] font-semibold">{me.username}</span>
-          <span className="mt-0.5 block text-[14px] text-onwine2">
-            {me.alias} · {formatBirthdayFull(me.birthday)}
+    <div className="px-5 pb-8">
+      <div className="page-top -mx-5 bg-hero px-5 pb-5 text-onhero">
+        <h1 className="headline text-[60px] leading-[0.88]">Ajustes</h1>
+        <div className="mt-4 flex items-center gap-3.5">
+          <Avatar userId={me.id} size={64} />
+          <span className="min-w-0">
+            <span className="headline block text-[32px] leading-[0.9] break-words">{me.username}</span>
+            <span className="mt-1 block text-[16px] text-onhero2">
+              {me.alias}, {formatBirthdayFull(me.birthday)}
+            </span>
           </span>
-        </span>
+        </div>
       </div>
 
       <ConfigToggles prefs={prefs} theme={theme} />

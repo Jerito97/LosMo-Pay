@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { CopyAliasButton } from "@/components/ui/CopyAliasButton";
 import { useSheet, useToast } from "@/components/providers/OverlayProvider";
 import { settleStep } from "@/lib/actions/payments";
+import { fitSize } from "@/lib/fit";
 import { money } from "@/lib/format";
 
 interface StepView {
@@ -60,7 +61,7 @@ function ConfirmSheet({ stepKey, kind, amount, other, legs }: StepView) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="headline text-[27px] leading-tight">
+      <div className="headline text-[36px] leading-[0.92]">
         {kind === "pay"
           ? `Le pagaste ${money(amount)} a ${other?.name}`
           : kind === "collect"
@@ -87,16 +88,20 @@ export function StepBand(step: StepView) {
   const { kind, amount, other } = step;
 
   return (
-    <div className={`px-5 py-5.5 ${kind === "pay" ? "bg-wine text-onwine" : "bg-due text-ondue"}`}>
+    <div className={`knit paint px-5 py-5.5 ${kind === "pay" ? "bg-wine text-onwine" : "bg-due text-ondue"}`}>
       <div className="flex items-end justify-between gap-3">
         <span className="min-w-0">
           <span className="block text-[16px] font-medium">{copy[kind].title}</span>
-          <span className="headline block text-[30px] leading-[1.05] break-words">
+          <span
+            className="headline block leading-[0.92] break-words"
+            style={{ fontSize: fitSize(other?.name ?? "Se cancela solo", 170, 46, 22) }}
+          >
             {other ? other.name : "Se cancela solo"}
           </span>
         </span>
         <span
-          className={`headline flex-none leading-none ${money(amount).length > 8 ? "text-[32px]" : "text-[42px]"}`}
+          className="headline flex-none leading-[0.92]"
+          style={{ fontSize: fitSize(money(amount), 160, 64) }}
         >
           {money(amount)}
         </span>

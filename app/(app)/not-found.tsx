@@ -3,7 +3,7 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <div className="flex min-h-[70dvh] flex-col justify-center px-[18px]">
-      <h1 className="px-1 headline text-[32px] leading-tight">
+      <h1 className="px-1 headline text-[42px] leading-[0.92]">
         Esto ya no está.
       </h1>
       <p className="mt-3 px-1 text-[14px] text-muted">

@@ -113,7 +113,7 @@ export function OverlayProvider({ children }: { children: ReactNode }) {
         )}
 
         {toast && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-[98px] z-50 flex justify-center">
+          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(61px+max(14px,env(safe-area-inset-bottom)))] z-50 flex justify-center">
             <div
               role="status"
               className="mx-4 flex w-full max-w-[398px] items-center justify-between gap-3 rounded-[28px] bg-ink py-1.5 pr-2 pl-4.5 text-[16px] font-medium text-paper [animation:upIn_.22s_ease-out]"
