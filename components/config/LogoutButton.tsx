@@ -1,15 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 
 export function LogoutButton() {
-  const router = useRouter();
-
   function handleClick() {
     fetch("/api/auth/logout", { method: "POST" }).finally(() => {
-      router.push("/login");
-      router.refresh();
+      // Carga completa: no queda en memoria nada de esta cuenta.
+      window.location.assign("/login");
     });
   }
 

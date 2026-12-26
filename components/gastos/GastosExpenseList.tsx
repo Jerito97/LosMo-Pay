@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useState, ViewTransition } from "react";
 import { Jersey } from "@/components/gastos/Jersey";
+import { RowLink } from "@/components/ui/RowLink";
 import { SearchField } from "@/components/ui/SearchField";
 import { Tabs } from "@/components/ui/Tabs";
 import { Close, Search } from "@/components/ui/icons";
@@ -89,11 +89,7 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
           const { label, amount, color } = status(row);
           return (
             <li key={row.id} className="border-b border-line">
-              <Link
-                href={`/gastos/${row.id}`}
-                transitionTypes={["nav-forward"]}
-                className="flex items-center gap-3.5 px-5 py-3.5"
-              >
+              <RowLink href={`/gastos/${row.id}`}>
                 <ViewTransition name={`gasto-${row.id}`} share="unfold" default="none">
                   <span className="flex-none">
                     <Jersey paid={row.paid} />
@@ -116,7 +112,7 @@ export function GastosExpenseList({ rows }: { rows: ExpenseRow[] }) {
                     {money(amount)}
                   </span>
                 </span>
-              </Link>
+              </RowLink>
             </li>
           );
         })}

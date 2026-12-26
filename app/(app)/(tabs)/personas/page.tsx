@@ -25,8 +25,8 @@ export default async function GrupoPage({
   searchParams: Promise<{ ver?: string }>;
 }) {
   const { ver } = await searchParams;
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),

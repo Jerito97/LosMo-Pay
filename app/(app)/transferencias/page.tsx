@@ -8,8 +8,8 @@ import { BackLink } from "@/components/ui/BackLink";
 import { ArrowRight } from "@/components/ui/icons";
 
 export default async function TransferenciasPage() {
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),

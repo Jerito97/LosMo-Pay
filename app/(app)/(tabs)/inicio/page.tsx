@@ -11,8 +11,8 @@ import { RollingMoney } from "@/components/motion/RollingMoney";
 import { ArrowRight } from "@/components/ui/icons";
 
 export default async function InicioPage() {
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),

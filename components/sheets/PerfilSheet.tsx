@@ -25,8 +25,8 @@ export function PerfilSheet({
       label: "Salir de la sesión",
       go: () => {
         fetch("/api/auth/logout", { method: "POST" }).finally(() => {
-          router.push("/login");
-          router.refresh();
+          // Carga completa: no queda en memoria nada de esta cuenta.
+          window.location.assign("/login");
         });
       },
     },

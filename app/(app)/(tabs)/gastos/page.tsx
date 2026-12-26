@@ -5,8 +5,8 @@ import { relativeDateLabel } from "@/lib/format";
 import { GastosExpenseList } from "@/components/gastos/GastosExpenseList";
 
 export default async function GastosPage() {
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),

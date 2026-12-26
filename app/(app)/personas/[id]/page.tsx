@@ -21,8 +21,8 @@ export default async function PersonaDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),

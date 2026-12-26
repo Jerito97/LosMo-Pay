@@ -223,13 +223,16 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   align-items: center;
   transition: translate 0.8s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+:root:not([data-visto]) .roll-strip {
   @starting-style {
     translate: 0 0 !important;
   }
 }
 
 /* Las franjas se pintan de izquierda a derecha, una atrás de la otra. */
-.paint {
+/* Solo al abrir la app: después, cada pantalla aparece ya pintada. */
+:root:not([data-visto]) .paint {
   animation: paint 0.55s cubic-bezier(0.3, 0.8, 0.3, 1) both;
   animation-delay: calc(var(--i, 0) * 70ms);
 }
@@ -251,7 +254,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 /* Cuánto pagó cada uno */
 .fill {
   transform-origin: left;
-  transition: scale 0.7s cubic-bezier(0.3, 0.8, 0.3, 1) 0.15s, background-color 0.4s;
+  transition: scale 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), background-color 0.4s;
   @starting-style {
     scale: 0 1;
   }
@@ -259,12 +262,42 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 /* Cambio de pantalla */
 ::view-transition-group(*) {
-  animation-duration: 0.34s;
+  animation-duration: 0.26s;
   animation-timing-function: cubic-bezier(0.3, 0.8, 0.25, 1);
 }
+/* La barra de arriba y la de abajo solo se separan del resto al entrar o salir
+   de un detalle, para que la pantalla no les pase por encima. */
+:root:active-view-transition-type(nav-forward, nav-back) {
+  .vt-strip {
+    view-transition-name: strip;
+  }
+  .vt-tabbar {
+    view-transition-name: tabbar;
+  }
+}
+/* Entre pestañas no hay nada que animar: los toques tienen que pasar siempre. */
+:root:not(:active-view-transition-type(nav-forward, nav-back))::view-transition {
+  pointer-events: none;
+}
+/* Lo que no se mueve no anima: si no, la pantalla queda congelada de más. */
+::view-transition-group(root),
 ::view-transition-old(root),
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-group(strip),
+::view-transition-new(strip),
+::view-transition-group(tabbar),
+::view-transition-new(tabbar) {
   animation: none;
+}
+::view-transition-old(strip),
+::view-transition-old(tabbar):not(:only-child) {
+  display: none;
+}
+::view-transition-old(tabbar):only-child {
+  animation: vt-out 0.09s ease-in both;
+}
+::view-transition-new(tabbar):only-child {
+  animation: vt-in 0.16s ease-out both;
 }
 ::view-transition-group(strip),
 ::view-transition-group(tabbar) {
@@ -273,18 +306,18 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 ::view-transition-old(.page-fade),
 ::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back) {
-  animation: vt-out 0.12s ease-in both;
+  animation: vt-out 0.09s ease-in both;
 }
 ::view-transition-new(.page-fade) {
-  animation: vt-in 0.22s ease-out 0.06s both;
+  animation: vt-in 0.16s ease-out 0.03s both;
 }
 ::view-transition-new(.nav-forward) {
   --from: 36px;
-  animation: vt-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) 0.06s both;
+  animation: vt-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) 0.03s both;
 }
 ::view-transition-new(.nav-back) {
   --from: -36px;
-  animation: vt-in 0.3s cubic-bezier(0.2, 0.8, 0.3, 1) 0.06s both;
+  animation: vt-in 0.22s cubic-bezier(0.2, 0.8, 0.3, 1) 0.03s both;
 }
 @keyframes vt-out {
   to { opacity: 0; }
@@ -295,7 +328,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 
 /* La camiseta de la lista se despliega en las franjas del detalle. */
 ::view-transition-group(.unfold) {
-  animation-duration: 0.42s;
+  animation-duration: 0.3s;
   z-index: 5;
 }
 ::view-transition-old(.unfold),
@@ -315,7 +348,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   animation: none;
 }
 ::view-transition-old(.band):only-child {
-  animation: band-out 0.4s cubic-bezier(0.5, 0, 0.3, 1) both;
+  animation: band-out 0.26s cubic-bezier(0.5, 0, 0.3, 1) both;
 }
 @keyframes band-out {
   to { clip-path: inset(0 0 0 100%); }

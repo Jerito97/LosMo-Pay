@@ -26,6 +26,9 @@ import { InviteJoinPrompt } from "@/components/gastos/InviteJoinPrompt";
 
 const MAX_ROWS = 5;
 
+// Solo al entrar o volver: cuando llegan los datos, la animación ya pasó.
+const UNFOLD = { "nav-forward": "unfold", "nav-back": "unfold", default: "none" };
+
 export default async function GastoDetailPage({
   params,
   searchParams,
@@ -35,8 +38,8 @@ export default async function GastoDetailPage({
 }) {
   const { id } = await params;
   const { invite } = await searchParams;
-  const me = await requireCurrentUser();
-  const [users, expenses, payments] = await Promise.all([
+  const [me, users, expenses, payments] = await Promise.all([
+    requireCurrentUser(),
     getAllUsers(),
     getExpensesWithParticipants(),
     getPayments(),
@@ -122,7 +125,7 @@ export default async function GastoDetailPage({
         )}
       </div>
 
-      <ViewTransition name={`gasto-${expense.id}`} share="unfold" default="none">
+      <ViewTransition name={`gasto-${expense.id}`} share={UNFOLD} default="none">
         <div className="flex flex-1 flex-col gap-[3px]">
           <div className="flex min-h-[72px] knit shrink-0 grow basis-auto items-center justify-between gap-3 bg-wine px-5 py-3 text-onwine">
             <BandName name={iAmPayer ? "Vos" : nameOf(expense.payerId)}>

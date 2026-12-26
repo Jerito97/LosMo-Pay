@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { BirthdayCalendar } from "@/components/grupo/BirthdayCalendar";
 import { Avatar } from "@/components/ui/Avatar";
+import { RowLink } from "@/components/ui/RowLink";
 import { SearchField } from "@/components/ui/SearchField";
 import { Tabs } from "@/components/ui/Tabs";
 import { fitSize } from "@/lib/fit";
@@ -118,7 +118,7 @@ export function GrupoClient({
       <ul>
         {shown.map((p) => (
           <li key={p.id} className="border-b border-line">
-            <Link href={`/personas/${p.id}`} transitionTypes={["nav-forward"]} className="flex items-center gap-3.5 px-5 py-3.5">
+            <RowLink href={`/personas/${p.id}`}>
               <Avatar userId={p.id} size={54} />
               <span className="min-w-0 flex-1">
                 <span
@@ -130,7 +130,7 @@ export function GrupoClient({
                 <span className="block text-[15px] text-muted">{p.birthday}</span>
               </span>
               <Status person={p} view={view} />
-            </Link>
+            </RowLink>
           </li>
         ))}
       </ul>
